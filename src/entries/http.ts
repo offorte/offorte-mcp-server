@@ -1,9 +1,10 @@
 import { serve } from '@hono/node-server';
 import { hostHeaderValidation, localhostOriginValidation } from '@modelcontextprotocol/hono';
-import { type AuthInfo, createMcpHandler, localhostAllowedOrigins, validateOriginHeader } from '@modelcontextprotocol/server';
+import { createMcpHandler, localhostAllowedOrigins, validateOriginHeader } from '@modelcontextprotocol/server';
 import { type Context, Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import { toAuthInfo } from '../core/auth.js';
 import { API_TIMEOUT_MS, createServer } from '../core/server.js';
 import type { OfforteCredentials } from '../utils/requests.js';
 
@@ -59,23 +60,10 @@ function requestCredentials(c: Context): OfforteCredentials | undefined {
 	return { accountName, apiKey };
 }
 
-// The SDK hands authInfo to the server factory of the same request, and to no other request
-function toAuthInfo({ accountName, apiKey }: OfforteCredentials): AuthInfo {
-	return { token: apiKey, clientId: 'offorte-mcp-server', scopes: [], extra: { accountName } };
-}
-
-function fromAuthInfo(authInfo: AuthInfo | undefined): OfforteCredentials {
-	const accountName = authInfo?.extra?.accountName;
-
-	if (!authInfo || typeof accountName !== 'string') {
-		throw new Error('The request has no Offorte credentials');
-	}
-	return { accountName, apiKey: authInfo.token };
-}
-
 export function createHttpApp({ apiHost, version, host, allowedHosts, credentials }: HttpOptions) {
 	const state = { shuttingDown: false };
-	const handler = createMcpHandler(({ authInfo }) => createServer({ credentials: fromAuthInfo(authInfo), apiHost, version, guard: false }), {
+	// Each tool call reads the credentials from the authInfo of its own request
+	const handler = createMcpHandler(() => createServer({ apiHost, version }), {
 		onerror: (error) => console.error(error),
 	});
 

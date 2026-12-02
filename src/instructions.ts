@@ -149,3 +149,7 @@ BEST PRACTICES:
 You have access to powerful tools that can help you work with Offorte Proposal Software.
 Start with get_initial_context and then use the appropriate tools based on the user's needs.
 `;
+
+/** What the hosted server cannot do, so the model does not guess a send or a link (D-34, D-40) */
+export const HOSTED_NOTE =
+	'This server cannot send proposals: the user sends a proposal in Offorte. Each receiver has a personal proposal link that works as their password. This server does not share it: the user opens the proposal in Offorte to get the link.';

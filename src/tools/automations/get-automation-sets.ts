@@ -7,19 +7,21 @@ export const getAutomationSetsTool: Tool<typeof parameters> = {
 	name: 'get_automation_sets',
 	description: 'Lists automation sets which are used as an optional input to create a new proposal',
 	parameters,
+	output: automationSetsSchema,
 	annotations: {
 		title: 'Get Automation Sets',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute(_args, { api }) {
 		const result = await api.get('/automations/sets');
 		const parsed = automationSetsSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

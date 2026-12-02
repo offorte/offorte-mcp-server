@@ -1,4 +1,4 @@
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { createServer, type IncomingHttpHeaders, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 export interface RecordedRequest {
@@ -19,6 +19,8 @@ export interface MockApi {
 	origin: string;
 	apiHost: string;
 	requests: RecordedRequest[];
+	/** The headers of each request in `requests`, in the same order */
+	headers: IncomingHttpHeaders[];
 	/** Answers for the next requests, in order. A request without a queued answer gets 200 with {}. */
 	queue(answers: MockAnswer[]): void;
 	/** Builds the answer from the request. Wins over queued answers. */
@@ -59,6 +61,7 @@ export async function startMockApi(): Promise<MockApi> {
 		origin: '',
 		apiHost: '',
 		requests: [],
+		headers: [],
 		aborted: [],
 		beforeAnswer: undefined,
 		respond: undefined,
@@ -68,6 +71,7 @@ export async function startMockApi(): Promise<MockApi> {
 		reset() {
 			answers = [];
 			api.requests = [];
+			api.headers = [];
 			api.aborted = [];
 			api.beforeAnswer = undefined;
 			api.respond = undefined;
@@ -90,6 +94,7 @@ export async function startMockApi(): Promise<MockApi> {
 			authorization: req.headers.authorization,
 		};
 		api.requests.push(recorded);
+		api.headers.push(req.headers);
 
 		let clientGone = false;
 		res.on('close', () => {

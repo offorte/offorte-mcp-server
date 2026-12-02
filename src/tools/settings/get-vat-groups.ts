@@ -7,10 +7,12 @@ export const getVatGroupsTool: Tool<typeof parameters> = {
 	name: 'get_vat_groups',
 	description: 'Lists the VAT groups of the account with their VAT percentage. Use a VAT group id as vat_id for products',
 	parameters,
+	output: vatGroupsSchema,
 	annotations: {
 		title: 'Get VAT Groups',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute(_args, { api }) {
 		const result = await api.get('/settings/vat-groups/');
@@ -20,6 +22,6 @@ export const getVatGroupsTool: Tool<typeof parameters> = {
 			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

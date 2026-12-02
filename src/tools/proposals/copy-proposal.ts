@@ -1,4 +1,5 @@
 import type { Tool } from '../../core/tool.js';
+import { apiPath } from '../../utils/requests.js';
 import { z } from 'zod';
 import { createProposalSchema } from '../../schemas/proposals.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
@@ -16,21 +17,22 @@ export const copyProposalTool: Tool<typeof parameters> = {
 	name: 'copy_proposal',
 	description: 'Copy a proposal into a new proposal with status edit, a new proposal number and a new link',
 	parameters,
+	output: createProposalSchema,
 	annotations: {
 		title: 'Copy Proposal',
 		readOnlyHint: false,
 		destructiveHint: false,
 		idempotentHint: false,
-		openWorldHint: true,
+		openWorldHint: false,
 	},
 	async execute({ proposal_id, ...body }, { api }) {
-		const result = await api.post(`/proposals/${proposal_id}/copy/`, body);
+		const result = await api.post(apiPath`/proposals/${proposal_id}/copy/`, body);
 		const parsed = createProposalSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };
