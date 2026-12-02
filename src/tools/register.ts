@@ -1,5 +1,8 @@
-import type { McpServer } from '@modelcontextprotocol/server';
-import { runTool, type Tool } from '../core/tool.js';
+import { fromJsonSchema, type JsonSchemaType, type McpServer } from '@modelcontextprotocol/server';
+import { z } from 'zod';
+import { credentialsFromAuthInfo } from '../core/auth.js';
+import { runTool, structuredOutputSchema, type Tool, toolErrorResult } from '../core/tool.js';
+import { UserError } from '../utils/errors.js';
 import { createOfforteApi, type OfforteCredentials } from '../utils/requests.js';
 import { createInitialContextGuard } from './context/initial-context-guard.js';
 import { getInitialContextTool } from './context/get-initial-context.js';
@@ -36,7 +39,8 @@ import { updateProductTool } from './products/update-product.js';
 import { createProductDirectoryTool } from './products/create-product-directory.js';
 import { updateProductDirectoryTool } from './products/update-product-directory.js';
 
-const tools: Tool[] = [
+/** All tools of the package. The hosted server leaves out send_proposal (see createServer). */
+export const TOOLS: readonly Tool[] = [
 	getInitialContextTool,
 	getAccountUsersTool,
 	getAutomationSetsTool,
@@ -72,15 +76,45 @@ const tools: Tool[] = [
 	deleteProposalTool,
 ];
 
+const outputSchemas = {
+	selfHosted: new WeakMap<z.ZodType, ReturnType<typeof fromJsonSchema>>(),
+	hosted: new WeakMap<z.ZodType, ReturnType<typeof fromJsonSchema>>(),
+};
+
+/**
+ * The listed and checked output schema. Zod cannot write a transform as JSON Schema, so a transformed value accepts any JSON value.
+ * The root states type object, so the SDK never wraps a result of the tool, also not an error result.
+ * Built once per schema and mode, because the HTTP entries build a server per request.
+ */
+function outputSchema(schema: z.ZodType, hosted: boolean) {
+	const cache = hosted ? outputSchemas.hosted : outputSchemas.selfHosted;
+	let converted = cache.get(schema);
+
+	if (!converted) {
+		const json = z.toJSONSchema(structuredOutputSchema(schema, hosted), { io: 'output', unrepresentable: 'any' });
+		converted = fromJsonSchema({ ...json, type: 'object' } as JsonSchemaType);
+		cache.set(schema, converted);
+	}
+	return converted;
+}
+
+const NO_CREDENTIALS = new UserError('This request has no Offorte credentials. Connect the app to Offorte again, then try again.', undefined, {
+	code: 'no_credentials',
+});
+
 export interface RegisterToolsOptions {
 	server: McpServer;
-	credentials: OfforteCredentials;
+	tools: readonly Tool[];
+	/** Not set: each call takes the credentials from the authInfo of its own request */
+	credentials: OfforteCredentials | undefined;
 	apiHost: string;
 	apiTimeoutMs: number;
 	guard: boolean;
+	hosted: boolean;
+	userAgent: string;
 }
 
-export function registerTools({ server, credentials, apiHost, apiTimeoutMs, guard }: RegisterToolsOptions) {
+export function registerTools({ server, tools, credentials, apiHost, apiTimeoutMs, guard, hosted, userAgent }: RegisterToolsOptions) {
 	const guardTool = guard ? createInitialContextGuard() : (tool: Tool) => tool;
 
 	for (const tool of tools.map(guardTool)) {
@@ -90,11 +124,17 @@ export function registerTools({ server, credentials, apiHost, apiTimeoutMs, guar
 				title: tool.annotations.title,
 				description: tool.description,
 				inputSchema: tool.parameters,
+				...(tool.output ? { outputSchema: outputSchema(tool.output, hosted) } : {}),
 				annotations: tool.annotations,
 			},
 			(args, ctx) => {
-				const api = createOfforteApi({ ...credentials, apiHost, timeoutMs: apiTimeoutMs, signal: ctx.mcpReq.signal });
-				return runTool(tool, args, { accountName: credentials.accountName, api });
+				const callCredentials = credentials ?? credentialsFromAuthInfo(ctx.http?.authInfo);
+
+				if (!callCredentials) {
+					return toolErrorResult(tool.name, NO_CREDENTIALS, hosted);
+				}
+				const api = createOfforteApi({ ...callCredentials, apiHost, timeoutMs: apiTimeoutMs, signal: ctx.mcpReq.signal, userAgent });
+				return runTool(tool, args, { accountName: callCredentials.accountName, api, hosted });
 			},
 		);
 	}

@@ -115,6 +115,12 @@ More tools might be added in the future, based on reallife results & user feedba
 - **get_text_templates** – Lists available language text templates which are used to create new proposals
 - **get_vat_groups** – Lists the VAT groups which are used for products
 
+### Results <!-- omit in toc -->
+
+Every tool declares a `title` and the hints `readOnlyHint`, `destructiveHint`, and `openWorldHint`. Hints help the AI app decide when to ask you first. They do not guarantee that it asks.
+A successful call returns the data as `structuredContent` and the same data as JSON text. A list is in `structuredContent.result`, and a message is in `structuredContent.message`. Tools with a stable result shape also declare an `outputSchema`.
+A request path holds each id as one path segment. An id with `/`, `\`, or a `.` or `..` segment, also percent-encoded, gets an error before any API call.
+
 ## MCP Clients
 
 Currently, this MCP server has only been tested with Claude Desktop.
@@ -181,6 +187,20 @@ On `SIGTERM`, the server keeps serving for 5 seconds, then stops taking connecti
 
 - **One account:** set `OFFORTE_ACCOUNT_NAME` and `OFFORTE_API_KEY`. Every request uses this account. Anyone who can reach the port acts as this account, so do not expose the port. A request with an `X-Offorte-Account` header gets `400`.
 - **Credentials per request:** set neither variable. Every request to `/mcp` must send `Authorization: Bearer ofk_<key>` and `X-Offorte-Account: <account name>`. A request without both gets `401`. The server uses the key only for that request and keeps no data between requests.
+
+### Library <!-- omit in toc -->
+
+`@offorte/mcp-server/dist/library.js` exports `createServer`, the tools (`TOOLS`), and their types. Importing it starts no server and reads no environment.
+Without `credentials`, each tool call reads the API token and account name from the `authInfo` of its own request. Build that value with `toAuthInfo({ accountName, apiKey })`.
+`hosted: true` turns on the rules for a hosted service: no `send_proposal`, no receiver viewer links in results, and errors with only a message, `status`, `code`, and `field_errors`. The command-line program never sets it.
+
+```ts
+import { createMcpHandler } from '@modelcontextprotocol/server';
+import { createServer, toAuthInfo } from '@offorte/mcp-server/dist/library.js';
+
+const handler = createMcpHandler(() => createServer({ apiHost: 'https://gateway.offorte.com/api/v2/', version: '1.0.0', hosted: true }));
+// Per request: handler.fetch(request, { authInfo: toAuthInfo({ accountName, apiKey }) })
+```
 
 ### Upgrading from 2.x <!-- omit in toc -->
 

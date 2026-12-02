@@ -33,6 +33,7 @@ let apiCalls = 0;
 const mock = await startMockApi();
 mock.respond = (request) => {
 	mock.requests.length = 0;
+	mock.headers.length = 0;
 	const route = `${request.method} ${request.path.replace(/^\/api\/v2\/[^/]+\//, '/')}`;
 	apiCalls++;
 	return { body: answers.get(route) ?? {} };

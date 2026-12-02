@@ -7,10 +7,12 @@ export const getTagsTool: Tool<typeof parameters> = {
 	name: 'get_tags',
 	description: 'Lists the existing tags of the account. Assign an existing tag as { id, name } instead of creating a near-duplicate',
 	parameters,
+	output: tagsSchema,
 	annotations: {
 		title: 'Get Tags',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute(_args, { api }) {
 		const result = await api.get('/settings/tags/');
@@ -20,6 +22,6 @@ export const getTagsTool: Tool<typeof parameters> = {
 			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

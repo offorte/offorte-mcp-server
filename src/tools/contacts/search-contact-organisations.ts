@@ -11,19 +11,21 @@ export const searchContactOrganisationsTool: Tool<typeof parameters> = {
 	name: 'search_contact_organisations',
 	description: 'Search for organisations by name in the contacts',
 	parameters,
+	output: contactOrganisationsListSchema,
 	annotations: {
 		title: 'Search Contact Organisations',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute({ search }, { api }) {
 		const result = await api.get(`/contacts/organisations/?query=${encodeURIComponent(search)}`);
 		const parsed = contactOrganisationsListSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

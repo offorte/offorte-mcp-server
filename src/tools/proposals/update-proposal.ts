@@ -1,7 +1,9 @@
 import type { Tool } from '../../core/tool.js';
+import { apiPath } from '../../utils/requests.js';
 import { UserError } from '../../utils/errors.js';
 import { z } from 'zod';
 import { proposalDetailsSchema } from '../../schemas/proposals.js';
+import { proposalDetailsResult } from './receiver-links.js';
 import { customFieldValuesSchema, tagsInputSchema } from '../../schemas/shared.js';
 
 // A closed list: status, directory_id and content are never sent from this tool
@@ -23,22 +25,24 @@ export const updateProposalTool: Tool<typeof parameters> = {
 	description:
 		'Change proposal details: name, user, contact and receivers, tags, custom fields, manual total, design or text template. Only the sent fields change. On an open proposal the customer sees the change on the same link, so tell the user this and ask them to confirm first. To change tags or custom fields, read the current values with get_proposal_details first. The API saves the fields one by one, so after an error some fields can be saved: call get_proposal_details before you try again. Returns the proposal details after the change',
 	parameters,
+	output: proposalDetailsSchema,
 	annotations: {
 		title: 'Update Proposal',
 		readOnlyHint: false,
 		destructiveHint: true,
 		idempotentHint: true,
-		openWorldHint: true,
+		openWorldHint: false,
 	},
-	async execute({ proposal_id, ...fields }, { api }) {
+	async execute({ proposal_id, ...fields }, context) {
+		const { api } = context;
 		if (Object.keys(fields).length === 0) {
-			throw new UserError('No field to change was given. Nothing was sent.');
+			throw new UserError('No field to change was given. Nothing was sent.', undefined, { code: 'no_fields' });
 		}
 
-		const url = `/proposals/${proposal_id}/details/`;
+		const url = apiPath`/proposals/${proposal_id}/details/`;
 		await api.patch(url, fields);
 		const details = await api.getAfterWrite(url, proposalDetailsSchema, 'The proposal change');
 
-		return JSON.stringify(details);
+		return proposalDetailsResult(details, context);
 	},
 };

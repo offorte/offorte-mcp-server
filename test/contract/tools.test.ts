@@ -4,7 +4,7 @@ import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SERVER_INSTRUCTIONS } from '../../src/core/server.js';
 import { CASES, type ContractCase } from './cases.js';
-import { callTool, connectStdio, normalize, REPO_ROOT, type ToolOutcome } from './harness.js';
+import { callTool, connectStdio, type Era, listedOutputCheck, normalize, REPO_ROOT, type ToolOutcome } from './harness.js';
 import { type MockApi, startMockApi } from './mock-api.js';
 
 interface ListedTool {
@@ -13,6 +13,7 @@ interface ListedTool {
 	description: string;
 	annotations: Record<string, unknown> & { title: string };
 	inputSchema: { properties?: Record<string, unknown>; required?: string[] };
+	outputSchema?: { type?: string };
 }
 
 interface Baseline {
@@ -23,6 +24,67 @@ interface Baseline {
 }
 
 const baseline = JSON.parse(readFileSync(join(REPO_ROOT, 'test/contract/baseline.json'), 'utf8')) as Baseline;
+
+type Hints = [readOnlyHint: boolean, destructiveHint: boolean, openWorldHint: boolean];
+
+// PRD 3.2: every tool declares all three hints. These are the only annotation changes from the baseline.
+const READ: Hints = [true, false, false];
+const EXPECTED_HINTS: Record<string, Hints> = {
+	...Object.fromEntries(
+		[
+			'get_initial_context',
+			'get_account_users',
+			'get_automation_sets',
+			'get_contact_details',
+			'search_contact_organisations',
+			'search_contact_people',
+			'get_proposal_templates',
+			'get_product_directories',
+			'get_products',
+			'get_proposal_details',
+			'get_proposal_directories',
+			'list_proposals',
+			'search_proposals',
+			'get_design_templates',
+			'get_email_templates',
+			'get_tags',
+			'get_text_templates',
+			'get_vat_groups',
+		].map((name) => [name, READ]),
+	),
+	...Object.fromEntries(
+		['create_proposal', 'copy_proposal', 'create_contact', 'create_contact_person', 'create_product', 'create_product_directory'].map((name) => [
+			name,
+			[false, false, false],
+		]),
+	),
+	...Object.fromEntries(
+		[
+			'update_proposal',
+			'update_proposal_pricetables',
+			'update_contact',
+			'update_contact_person',
+			'update_product',
+			'update_product_directory',
+			'delete_proposal',
+		].map((name) => [name, [false, true, false]]),
+	),
+	update_proposal_status: [false, true, true],
+	send_proposal: [false, true, true],
+};
+
+// Tools without a stable result shape: create_contact returns the API answer as it is
+const WITHOUT_OUTPUT_SCHEMA = ['create_contact'];
+
+/** The structured content of a success: an object as it is, a list as { result }, a message as { message } */
+function expectedStructuredContent(text: string): unknown {
+	try {
+		const value: unknown = JSON.parse(text);
+		return Array.isArray(value) ? { result: value } : value;
+	} catch {
+		return { message: text };
+	}
+}
 
 // The fixed part of a wrong-format error. The rest lists the Zod issues, and Zod 4 words them differently from Zod 3.
 const formatErrorPrefix = (text: string) => /^.*?expected format\.?: /s.exec(text)?.[0];
@@ -45,10 +107,17 @@ function expectSameOutcome(testCase: ContractCase, actual: ToolOutcome) {
 		expect(actualPrefix).toBe(formatErrorPrefix(expected.result?.text[0] ?? ''));
 		return;
 	}
-	expect(actual.result).toEqual(expected.result);
+	if (expected.result?.isError) {
+		// Self-hosted errors keep the text and the structured content of the baseline (D-19)
+		expect(actual.result).toEqual(expected.result);
+		return;
+	}
+	// A success keeps the baseline text, and adds the same data as structured content
+	expect(actual.result?.text).toEqual(expected.result?.text);
+	expect(actual.result?.structuredContent).toEqual(expectedStructuredContent(expected.result?.text[0] ?? ''));
 }
 
-describe('tool contract over stdio, compared with the FastMCP baseline', () => {
+describe('tool list, compared with the FastMCP baseline', () => {
 	let mock: MockApi;
 	let client: Client;
 
@@ -66,7 +135,7 @@ describe('tool contract over stdio, compared with the FastMCP baseline', () => {
 		expect(client.getInstructions()).toBe(SERVER_INSTRUCTIONS);
 	});
 
-	it('lists the same 33 tools with the same descriptions, titles, and annotations', async () => {
+	it('lists the same 33 tools with the same descriptions, titles, and inputs, and the hints of PRD 3.2', async () => {
 		const { tools } = (await client.listTools()) as unknown as { tools: ListedTool[] };
 		const listed = normalize(tools, mock);
 
@@ -75,18 +144,43 @@ describe('tool contract over stdio, compared with the FastMCP baseline', () => {
 
 		for (const expected of baseline.tools) {
 			const actual = listed.find((tool) => tool.name === expected.name)!;
+			const [readOnlyHint, destructiveHint, openWorldHint] = EXPECTED_HINTS[expected.name];
 
 			expect(actual.description, expected.name).toBe(expected.description);
-			expect(actual.annotations, expected.name).toEqual(expected.annotations);
+			expect(actual.annotations, expected.name).toEqual({ ...expected.annotations, readOnlyHint, destructiveHint, openWorldHint });
 			expect(actual.title, expected.name).toBe(expected.annotations.title);
 			expect(Object.keys(actual.inputSchema.properties ?? {}).sort(), expected.name).toEqual(Object.keys(expected.inputSchema.properties ?? {}).sort());
 			expect((actual.inputSchema.required ?? []).sort(), expected.name).toEqual((expected.inputSchema.required ?? []).sort());
+			// An object root on every protocol, so the SDK never wraps an error result of the tool
+			expect(actual.outputSchema?.type, expected.name).toBe(WITHOUT_OUTPUT_SCHEMA.includes(expected.name) ? undefined : 'object');
 		}
+	});
+});
+
+describe.each<Era>(['legacy', 'modern'])('tool contract over stdio on a %s-era client, compared with the FastMCP baseline', (era) => {
+	let mock: MockApi;
+	let client: Client;
+	let outputProblem: Awaited<ReturnType<typeof listedOutputCheck>>;
+
+	beforeAll(async () => {
+		mock = await startMockApi();
+		client = await connectStdio(mock, { era });
+		// The client checks structured content against the listed outputSchema only after tools/list
+		outputProblem = await listedOutputCheck(client);
+	});
+
+	afterAll(async () => {
+		await client?.close();
+		await mock?.close();
 	});
 
 	// get_initial_context is the first case, so the guard lets every later case through
 	it.each(CASES.map((testCase) => [testCase.id, testCase] as const))('%s', async (_id, testCase) => {
-		expectSameOutcome(testCase, await callTool(client, mock, testCase));
+		const outcome = await callTool(client, mock, testCase);
+
+		expectSameOutcome(testCase, outcome);
+		// Also an error result, so a client on SDK 1.x shows the error instead of a protocol error
+		expect(await outputProblem(testCase.tool, outcome)).toBeUndefined();
 	});
 
 	it('answers an unknown tool with a protocol error with the same code', async () => {
@@ -109,10 +203,87 @@ describe('starter guard over stdio', () => {
 			await callTool(client, mock, CASES[0]);
 			mock.queue([{ body: [] }]);
 			const after = await callTool(client, mock, { ...usersCase, answers: [{ body: [] }] });
-			expect(after.result).toEqual({ text: ['[]'], isError: false });
+			expect(after.result).toEqual({ text: ['[]'], isError: false, structuredContent: { result: [] } });
 		} finally {
 			await client.close();
 			await mock.close();
+		}
+	});
+});
+
+describe('send_proposal over stdio (L5)', () => {
+	let mock: MockApi;
+	let client: Client;
+	const receiver = { email: 'bo@acme.test', fullname: 'Bo Ek', id: 11, proposal_link: 'https://acme.offorte.test/viewer/100/pp/secret' };
+
+	beforeAll(async () => {
+		mock = await startMockApi();
+		client = await connectStdio(mock);
+		await callTool(client, mock, CASES[0]);
+	});
+
+	afterAll(async () => {
+		await client?.close();
+		await mock?.close();
+	});
+
+	it("keeps today's inputs: only proposal_id is required, and recipients is no input", async () => {
+		const { tools } = (await client.listTools()) as unknown as { tools: ListedTool[] };
+		const send = tools.find(({ name }) => name === 'send_proposal')!;
+
+		expect(send.inputSchema.required).toEqual(['proposal_id']);
+		expect(Object.keys(send.inputSchema.properties ?? {}).sort()).toEqual([
+			'password_reset',
+			'proposal_id',
+			'send_message',
+			'send_message_id',
+			'send_method',
+		]);
+	});
+
+	it.each(['offorte', 'self'] as const)('keeps id, fullname, email, and proposal_link of every receiver for send_method %s', async (sendMethod) => {
+		const outcome = await callTool(client, mock, {
+			id: 'send',
+			tool: 'send_proposal',
+			kind: 'success',
+			args: { proposal_id: 100, send_method: sendMethod },
+			answers: [{ body: { receivers: [receiver] } }],
+		});
+
+		expect(outcome.requests).toEqual([
+			expect.objectContaining({ method: 'POST', path: '/api/v2/acme/proposals/100/send/', body: { send_method: sendMethod } }),
+		]);
+		expect(outcome.result?.structuredContent).toEqual({ receivers: [receiver] });
+		expect(JSON.parse(outcome.result?.text[0] ?? '')).toEqual({ receivers: [receiver] });
+	});
+
+	it('sends only the fields that the caller set, and no recipients field', async () => {
+		const outcome = await callTool(client, mock, {
+			id: 'send',
+			tool: 'send_proposal',
+			kind: 'success',
+			args: { proposal_id: 100 },
+			answers: [{ body: { receivers: [] } }],
+		});
+
+		expect(outcome.requests.map(({ body }) => body)).toEqual([{}]);
+	});
+
+	it('never repeats a failed send', async () => {
+		for (const answer of [
+			{ status: 500, body: { message: 'failed' } },
+			{ status: 200, body: {}, delayMs: 50 },
+		]) {
+			const outcome = await callTool(client, mock, {
+				id: 'send',
+				tool: 'send_proposal',
+				kind: 'api-error',
+				args: { proposal_id: 100 },
+				answers: [answer],
+			});
+
+			expect(outcome.result?.isError).toBe(true);
+			expect(outcome.requests).toHaveLength(1);
 		}
 	});
 });

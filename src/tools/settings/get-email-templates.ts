@@ -7,19 +7,21 @@ export const getEmailTemplatesTool: Tool<typeof parameters> = {
 	name: 'get_email_templates',
 	description: 'Lists available email templates which are used to send proposals',
 	parameters,
+	output: emailTemplatesSchema,
 	annotations: {
 		title: 'Get Email Templates',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute(_args, { api }) {
 		const result = await api.get('/settings/email-templates');
 		const parsed = emailTemplatesSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };
