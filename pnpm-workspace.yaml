@@ -1,0 +1,5 @@
+# Dependency build scripts stay off. pnpm 11 and later stop the install on a build script that is not listed here.
+# esbuild works from its prebuilt platform package. The inspector script only installs its own clients in a source checkout.
+allowBuilds:
+    esbuild: false
+    '@modelcontextprotocol/inspector': false
