@@ -77,7 +77,8 @@ export function createHttpApp({ apiHost, version, host, allowedHosts, credential
 		const noTransform = c.res.headers.get('Cache-Control')?.includes('no-transform') ? ', no-transform' : '';
 		c.res.headers.set('Cache-Control', `no-store${noTransform}`);
 	});
-	if (isLoopbackHost) {
+	// With one fixed account, a request needs no credentials. A page on another site must not be able to send one.
+	if (isLoopbackHost || credentials) {
 		app.use('/mcp', localhostOriginValidation());
 	}
 	if (allowedHosts) {

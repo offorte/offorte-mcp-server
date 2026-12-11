@@ -179,7 +179,8 @@ The endpoint serves clients on protocol revisions `2026-07-28` and `2025-11-25`.
 | `PORT`          | `3000`      | The listen port                                                                          |
 | `ALLOWED_HOSTS` | none        | Comma-separated host names. When set, a request to `/mcp` with another `Host` gets `403` |
 
-The server answers browser pages from `localhost` only. On a `localhost` address, a request to `/mcp` from any other page gets `403`.
+The server answers browser pages from `localhost` only. On a `localhost` address, and in single-account mode on any address, a request to `/mcp` from any other page gets `403`.
+The server speaks plain HTTP. When clients connect over a network, put a TLS proxy in front, and set `ALLOWED_HOSTS` to the host names that the proxy sends in the `Host` header.
 `GET /health` answers `200` while the process runs. `GET /ready` answers `503` from the start of a shutdown.
 On `SIGTERM`, the server keeps serving for 5 seconds, then stops taking connections and waits at most 30 seconds for running requests. Give the container a stop grace period of at least 40 seconds.
 
@@ -219,8 +220,8 @@ HTTP mode:
 - `FASTMCP_HOST` and other `FASTMCP_*` variables are not read. Use `HOST` and `PORT`.
 - `/ready` answers `200` while the server takes requests. It no longer waits for a first session.
 - Browser pages from other sites no longer get CORS headers, on any address. 2.x sent `Access-Control-Allow-Origin: *` to every page.
-- On a `localhost` address, a request to `/mcp` from a page on another site now gets `403`. 2.x answered it.
-- Only `localhost`, `127.0.0.1`, and `[::1]` count as local origins. A page on a name such as `app.localhost` or on another `127.x.x.x` address also gets `403` from a local server.
+- On a `localhost` address, and in single-account mode on any address, a request to `/mcp` from a page on another site now gets `403`. 2.x answered it.
+- Only `localhost`, `127.0.0.1`, and `[::1]` count as local origins. A page on a name such as `app.localhost` or on another `127.x.x.x` address also gets `403` in the same cases.
 
 ## Development
 
