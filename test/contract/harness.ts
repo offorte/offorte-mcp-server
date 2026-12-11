@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { type AuthInfo, createMcpHandler, fromJsonSchema, type JsonSchemaType } from '@modelcontextprotocol/server';
+import { type AuthInfo, fromJsonSchema, type JsonSchemaType } from '@modelcontextprotocol/server';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import type { ContractCase } from './cases.js';
 import type { MockApi, RecordedRequest } from './mock-api.js';
@@ -30,7 +30,7 @@ export type Library = Awaited<ReturnType<typeof loadLibrary>>;
 type ServerOptions = Parameters<Library['createServer']>[0];
 
 export function libraryHandler(library: Library, options: ServerOptions) {
-	return createMcpHandler(() => library.createServer(options), { onerror: () => {} });
+	return library.createMcpHandler(() => library.createServer(options), { onerror: () => {} });
 }
 
 /** A client whose every request reaches `handler` with `authInfo`, without a network listener */

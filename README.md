@@ -191,13 +191,13 @@ On `SIGTERM`, the server keeps serving for 5 seconds, then stops taking connecti
 
 ### Library <!-- omit in toc -->
 
-`@offorte/mcp-server/dist/library.js` exports `createServer`, the tools (`TOOLS`), `UserError`, and their types. Importing it starts no server and reads no environment.
+`@offorte/mcp-server/dist/library.js` exports `createServer`, `createMcpHandler`, the tools (`TOOLS`), `UserError`, and their types. Importing it starts no server and reads no environment.
+Take `createMcpHandler` from this entry, not from your own `@modelcontextprotocol/server` import. A handler from another copy of the SDK does not recognize the server, and a request on protocol revision `2026-07-28` then gets `500`.
 Without `credentials`, each tool call reads the API token and account name from the `authInfo` of its own request. Build that value with `toAuthInfo({ accountName, apiKey })`.
 `tools` sets the tools that the server registers. The default is all tools. A tool that throws a `UserError` shows its message as it is, and its `extras` as `structuredContent`. For a tool with an `output` schema, `extras` can hold only `method`, `url`, `status`, `statusText`, `data`, `code`, and `errors`.
 
 ```ts
-import { createMcpHandler } from '@modelcontextprotocol/server';
-import { createServer, toAuthInfo } from '@offorte/mcp-server/dist/library.js';
+import { createMcpHandler, createServer, toAuthInfo } from '@offorte/mcp-server/dist/library.js';
 
 const handler = createMcpHandler(() => createServer({ apiHost: 'https://gateway.offorte.com/api/v2/', version: '1.0.0' }));
 // Per request: handler.fetch(request, { authInfo: toAuthInfo({ accountName, apiKey }) })
