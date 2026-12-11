@@ -7,10 +7,12 @@ export const getProductDirectoriesTool: Tool<typeof parameters> = {
 	name: 'get_product_directories',
 	description: 'Lists the directories of the product catalog. Use a directory id with get_products and create_product',
 	parameters,
+	output: productDirectoriesSchema,
 	annotations: {
 		title: 'Get Product Directories',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute(_args, { api }) {
 		const result = await api.get('/products/directories/');
@@ -20,6 +22,6 @@ export const getProductDirectoriesTool: Tool<typeof parameters> = {
 			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

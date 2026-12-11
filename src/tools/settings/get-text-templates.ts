@@ -7,19 +7,21 @@ export const getTextTemplatesTool: Tool<typeof parameters> = {
 	name: 'get_text_templates',
 	description: 'Lists available language text templates which are used to create new proposals',
 	parameters,
+	output: textTemplatesSchema,
 	annotations: {
 		title: 'Get Language Text Templates',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute(_args, { api }) {
 		const result = await api.get('/settings/text-templates');
 		const parsed = textTemplatesSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

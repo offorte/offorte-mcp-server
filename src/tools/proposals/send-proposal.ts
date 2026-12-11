@@ -1,4 +1,5 @@
 import type { Tool } from '../../core/tool.js';
+import { apiPath } from '../../utils/requests.js';
 import { sendProposalSchema } from '../../schemas/proposals.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
 import { z } from 'zod';
@@ -16,6 +17,7 @@ export const sendProposalTool: Tool<typeof parameters> = {
 	name: 'send_proposal',
 	description: 'Send a proposal to its assigned contacts',
 	parameters,
+	output: sendProposalSchema,
 	annotations: {
 		title: 'Send Proposal',
 		readOnlyHint: false,
@@ -24,13 +26,13 @@ export const sendProposalTool: Tool<typeof parameters> = {
 		openWorldHint: true,
 	},
 	async execute({ proposal_id, ...body }, { api }) {
-		const result = await api.post(`/proposals/${proposal_id}/send/`, body);
+		const result = await api.post(apiPath`/proposals/${proposal_id}/send/`, body);
 		const parsed = sendProposalSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

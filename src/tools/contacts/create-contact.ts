@@ -14,16 +14,16 @@ export const createContactTool: Tool<typeof parameters> = {
 		readOnlyHint: false,
 		destructiveHint: false,
 		idempotentHint: false,
-		openWorldHint: true,
+		openWorldHint: false,
 	},
 	async execute(params, { api }) {
 		const parsed = contactCreateSchema.safeParse(params);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
 		const result = await api.post('/contacts/', parsed.data);
-		return JSON.stringify(result);
+		return result;
 	},
 };

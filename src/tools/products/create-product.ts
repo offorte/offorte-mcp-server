@@ -1,4 +1,5 @@
 import type { Tool } from '../../core/tool.js';
+import { apiPath } from '../../utils/requests.js';
 import { throwApiInvalidResponseError, UserError } from '../../utils/errors.js';
 import { z } from 'zod';
 import { createProductSchema, productRecurring, productSelectable } from '../../schemas/products.js';
@@ -20,16 +21,17 @@ export const createProductTool: Tool<typeof parameters> = {
 	description:
 		'Add a product to the product catalog. Ask the user to confirm the price first. Take directory_id only from get_product_directories and vat_id only from get_vat_groups, and never guess them: the API silently uses the first directory or VAT group for an unknown id. The account plan limits the number of products. Existing proposals do not change. Returns the new product_id',
 	parameters,
+	output: createProductSchema,
 	annotations: {
 		title: 'Create Product',
 		readOnlyHint: false,
 		destructiveHint: false,
 		idempotentHint: false,
-		openWorldHint: true,
+		openWorldHint: false,
 	},
 	async execute({ directory_id, selectable, recurring, ...product }, { api }) {
 		// The API reads every body value as text, so false arrives as "" and create stores that in the option column. Send the stored text "false".
-		const result = await api.post(`/products/${directory_id}/`, {
+		const result = await api.post(apiPath`/products/${directory_id}/`, {
 			...product,
 			selectable: selectable === false ? 'false' : selectable,
 			recurring: recurring === false ? 'false' : recurring,
@@ -44,6 +46,6 @@ export const createProductTool: Tool<typeof parameters> = {
 			throw new UserError('The product was not created: the product limit of the account plan is reached.');
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };
