@@ -5,8 +5,16 @@ on:
         branches:
             - main
 
+permissions: {}
+
 jobs:
+    checks:
+        uses: ./.github/workflows/checks.yml
+        permissions:
+            contents: read
+
     release:
+        needs: checks
         runs-on: ubuntu-latest
         permissions:
             contents: write
@@ -14,30 +22,24 @@ jobs:
             pull-requests: write
             id-token: write
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
               with:
                   fetch-depth: 0
                   persist-credentials: false
 
             - name: 'setup pnpm'
-              uses: pnpm/action-setup@v4
+              uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
+            # No dependency cache: this job can publish, so it does not reuse files that the checks job wrote
             - name: Setup Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
               with:
                   node-version: '24'
-                  cache: 'pnpm'
                   registry-url: 'https://registry.npmjs.org/'
                   always-auth: true
-              env:
-                  NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
-
-            - name: Run tests
-              run: pnpm test
 
             - name: Run build
               run: pnpm run build
