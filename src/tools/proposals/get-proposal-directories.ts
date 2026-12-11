@@ -7,19 +7,21 @@ export const getProposalDirectoriesTool: Tool<typeof parameters> = {
 	name: 'get_proposal_directories',
 	description: 'Get all proposal directories grouped by status (edit, open, won, lost, closed)',
 	parameters,
+	output: proposalDirectoriesSchema,
 	annotations: {
 		title: 'Get Proposal Directories',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute(_args, { api }) {
 		const result = await api.get('/proposal-directories/');
 		const parsed = proposalDirectoriesSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

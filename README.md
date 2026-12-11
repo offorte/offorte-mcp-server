@@ -115,6 +115,12 @@ More tools might be added in the future, based on reallife results & user feedba
 - **get_text_templates** – Lists available language text templates which are used to create new proposals
 - **get_vat_groups** – Lists the VAT groups which are used for products
 
+### Results <!-- omit in toc -->
+
+Every tool declares a `title` and the hints `readOnlyHint`, `destructiveHint`, and `openWorldHint`. Hints help the AI app decide when to ask you first. They do not guarantee that it asks.
+A successful call returns the data as `structuredContent` and the same data as JSON text. A list is in `structuredContent.result`, and a message is in `structuredContent.message`. Tools with a stable result shape also declare an `outputSchema`.
+A request path holds each id as one path segment. An id with `/`, `\`, or a `.` or `..` segment, also percent-encoded, gets an error before any API call.
+
 ## MCP Clients
 
 Currently, this MCP server has only been tested with Claude Desktop.
@@ -173,7 +179,8 @@ The endpoint serves clients on protocol revisions `2026-07-28` and `2025-11-25`.
 | `PORT`          | `3000`      | The listen port                                                                          |
 | `ALLOWED_HOSTS` | none        | Comma-separated host names. When set, a request to `/mcp` with another `Host` gets `403` |
 
-The server answers browser pages from `localhost` only. On a `localhost` address, a request to `/mcp` from any other page gets `403`.
+The server answers browser pages from `localhost` only. On a `localhost` address, and in single-account mode on any address, a request to `/mcp` from any other page gets `403`.
+The server speaks plain HTTP. When clients connect over a network, put a TLS proxy in front, and set `ALLOWED_HOSTS` to the host names that the proxy sends in the `Host` header.
 `GET /health` answers `200` while the process runs. `GET /ready` answers `503` from the start of a shutdown.
 On `SIGTERM`, the server keeps serving for 5 seconds, then stops taking connections and waits at most 30 seconds for running requests. Give the container a stop grace period of at least 40 seconds.
 
@@ -181,6 +188,20 @@ On `SIGTERM`, the server keeps serving for 5 seconds, then stops taking connecti
 
 - **One account:** set `OFFORTE_ACCOUNT_NAME` and `OFFORTE_API_KEY`. Every request uses this account. Anyone who can reach the port acts as this account, so do not expose the port. A request with an `X-Offorte-Account` header gets `400`.
 - **Credentials per request:** set neither variable. Every request to `/mcp` must send `Authorization: Bearer ofk_<key>` and `X-Offorte-Account: <account name>`. A request without both gets `401`. The server uses the key only for that request and keeps no data between requests.
+
+### Library <!-- omit in toc -->
+
+`@offorte/mcp-server/dist/library.js` exports `createServer`, `createMcpHandler`, the tools (`TOOLS`), `UserError`, and their types. Importing it starts no server and reads no environment.
+Take `createMcpHandler` from this entry, not from your own `@modelcontextprotocol/server` import. A handler from another copy of the SDK does not recognize the server, and a request on protocol revision `2026-07-28` then gets `500`.
+Without `credentials`, each tool call reads the API token and account name from the `authInfo` of its own request. Build that value with `toAuthInfo({ accountName, apiKey })`.
+`tools` sets the tools that the server registers. The default is all tools. A tool that throws a `UserError` shows its message as it is, and its `extras` as `structuredContent`. For a tool with an `output` schema, `extras` can hold only `method`, `url`, `status`, `statusText`, `data`, `code`, and `errors`.
+
+```ts
+import { createMcpHandler, createServer, toAuthInfo } from '@offorte/mcp-server/dist/library.js';
+
+const handler = createMcpHandler(() => createServer({ apiHost: 'https://gateway.offorte.com/api/v2/', version: '1.0.0' }));
+// Per request: handler.fetch(request, { authInfo: toAuthInfo({ accountName, apiKey }) })
+```
 
 ### Upgrading from 2.x <!-- omit in toc -->
 
@@ -199,8 +220,8 @@ HTTP mode:
 - `FASTMCP_HOST` and other `FASTMCP_*` variables are not read. Use `HOST` and `PORT`.
 - `/ready` answers `200` while the server takes requests. It no longer waits for a first session.
 - Browser pages from other sites no longer get CORS headers, on any address. 2.x sent `Access-Control-Allow-Origin: *` to every page.
-- On a `localhost` address, a request to `/mcp` from a page on another site now gets `403`. 2.x answered it.
-- Only `localhost`, `127.0.0.1`, and `[::1]` count as local origins. A page on a name such as `app.localhost` or on another `127.x.x.x` address also gets `403` from a local server.
+- On a `localhost` address, and in single-account mode on any address, a request to `/mcp` from a page on another site now gets `403`. 2.x answered it.
+- Only `localhost`, `127.0.0.1`, and `[::1]` count as local origins. A page on a name such as `app.localhost` or on another `127.x.x.x` address also gets `403` in the same cases.
 
 ## Development
 

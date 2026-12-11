@@ -11,19 +11,21 @@ export const searchProposalsTool: Tool<typeof parameters> = {
 	name: 'search_proposals',
 	description: 'Search for proposals by query',
 	parameters,
+	output: proposalsListSchema,
 	annotations: {
 		title: 'Search Proposals',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute({ search }, { api }) {
 		const result = await api.get(`/proposals/open/?query=${encodeURIComponent(search)}`);
 		const parsed = proposalsListSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

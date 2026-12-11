@@ -1,4 +1,5 @@
 import type { Tool } from '../../core/tool.js';
+import { apiPath } from '../../utils/requests.js';
 import { z } from 'zod';
 import { proposalsListSchema } from '../../schemas/proposals.js';
 import { proposalStatus } from '../../schemas/shared.js';
@@ -21,13 +22,15 @@ export const listProposalsTool: Tool<typeof parameters> = {
 	description:
 		'List proposals by status, optionally of one directory. Without directory_id the list holds every proposal of that status, also the ones in directories. A page has at most 50 proposals. A page with fewer than 50 is the last page. Deleted proposals are not listed',
 	parameters,
+	output: proposalsListSchema,
 	annotations: {
 		title: 'List Proposals',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute({ status, directory_id, sort, page }, { api }) {
-		const url = directory_id ? `/proposals/${status}/${directory_id}/` : `/proposals/${status}/`;
+		const url = directory_id ? apiPath`/proposals/${status}/${directory_id}/` : apiPath`/proposals/${status}/`;
 		const result = await api.get(url, { params: { sort, page } });
 		const parsed = proposalsListSchema.safeParse(result);
 
@@ -35,6 +38,6 @@ export const listProposalsTool: Tool<typeof parameters> = {
 			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

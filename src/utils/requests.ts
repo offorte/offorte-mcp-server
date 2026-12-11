@@ -12,6 +12,8 @@ export interface OfforteApiOptions extends OfforteCredentials {
 	apiHost: string;
 	timeoutMs: number;
 	signal?: AbortSignal;
+	/** Sent as the User-Agent header */
+	userAgent: string;
 }
 
 interface RequestOptions {
@@ -39,6 +41,44 @@ export interface OfforteApi {
 
 const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
+const INVALID_PATH_MESSAGE = 'Request refused: an id in the input is not valid. Use the id exactly as a tool returned it.';
+const DOT_SEGMENT = /^\.{1,2}$/;
+const HAS_SCHEME = /^[a-z][a-z\d+.-]*:|^\/\//i;
+
+const invalidPath = () => new UserError(INVALID_PATH_MESSAGE);
+
+/**
+ * One path segment for a value from the tool input. It refuses a value that would leave its segment:
+ * a slash, a backslash, or a dot segment, also when percent-encoded.
+ */
+function pathSegment(value: string | number): string {
+	const text = String(value);
+	let decoded = text;
+
+	try {
+		decoded = decodeURIComponent(text);
+	} catch {
+		// Not valid percent-encoding: encodeURIComponent escapes every % below, so the API sees the text as it is
+	}
+	if (text === '' || [text, decoded].some((part) => DOT_SEGMENT.test(part) || /[/\\]/.test(part))) {
+		throw invalidPath();
+	}
+	return encodeURIComponent(text);
+}
+
+/** The account name as one path segment. Any text is allowed, because it is encoded, except a dot segment. */
+function accountSegment(accountName: string): string {
+	if (accountName === '' || DOT_SEGMENT.test(accountName)) {
+		throw invalidPath();
+	}
+	return encodeURIComponent(accountName);
+}
+
+/** Builds an API path. Every interpolated value becomes exactly one encoded path segment. */
+export function apiPath(strings: TemplateStringsArray, ...values: (string | number)[]): string {
+	return strings.reduce((path, part, index) => path + pathSegment(values[index - 1]) + part);
+}
+
 // The gateway only accepts `Bearer <key>`. Keep a key that already has the prefix as it is.
 function authorizationHeader(apiKey: string): string {
 	const key = apiKey.trim();
@@ -48,15 +88,26 @@ function authorizationHeader(apiKey: string): string {
 /**
  * An Offorte API client for one set of credentials. Create one per request, so a call can never use the account of another request.
  */
-export function createOfforteApi({ apiHost, accountName, apiKey, timeoutMs, signal }: OfforteApiOptions): OfforteApi {
-	// The account name is always exactly one path segment
-	const apiUrl = `${apiHost}${encodeURIComponent(accountName)}`;
-
+export function createOfforteApi({ apiHost, accountName, apiKey, timeoutMs, signal, userAgent }: OfforteApiOptions): OfforteApi {
+	// Requests go only under <apiHost><account>/
 	function buildUrl(url: string): string {
-		if (/^https?:\/\//i.test(url)) {
-			return url;
+		// The account name is always exactly one path segment. Without the slash it would join the last segment of apiHost, or its host name.
+		const accountUrl = `${apiHost.replace(/\/?$/, '/')}${accountSegment(accountName)}`;
+		const accountPrefix = new URL(`${accountUrl}/`).href;
+		const fullUrl = `${accountUrl}/${url.replace(/^\//, '')}`;
+
+		// Split the path as the URL parser does: it drops tabs and newlines, and reads a backslash as a slash
+		const hasDotSegment = url
+			.replace(/[\t\n\r]/g, '')
+			.split(/[?#]/)[0]
+			.split(/[/\\]/)
+			.some((segment) => DOT_SEGMENT.test(segment.replace(/%2e/gi, '.')));
+
+		// The prefix check is a second guard: the URL parser resolves dot segments the same way as the HTTP client
+		if (HAS_SCHEME.test(url) || hasDotSegment || !new URL(fullUrl).href.startsWith(accountPrefix)) {
+			throw invalidPath();
 		}
-		return `${apiUrl.replace(/\/$/, '')}/${url.replace(/^\//, '')}`;
+		return fullUrl;
 	}
 
 	function failureMessage(err: unknown, method: Method, timedOut: boolean): string {
@@ -77,17 +128,20 @@ export function createOfforteApi({ apiHost, accountName, apiKey, timeoutMs, sign
 	}
 
 	async function request({ url, method = 'GET', data, params, headers = {} }: RequestOptions) {
+		// Before the timer, so a refused path leaves no timer behind
+		const fullUrl = buildUrl(url);
 		// Not AbortSignal.timeout(): its timer would stay alive for the full timeout after the call ends
 		const timeout = new AbortController();
 		const timer = setTimeout(() => timeout.abort(), timeoutMs);
 		const conf: AxiosRequestConfig = {
-			url: buildUrl(url),
+			url: fullUrl,
 			method,
 			data,
 			params,
 			headers: {
 				Authorization: authorizationHeader(apiKey),
 				Accept: 'application/json',
+				'User-Agent': userAgent,
 				...headers,
 			},
 			signal: signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal,

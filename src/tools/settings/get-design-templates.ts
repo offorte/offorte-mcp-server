@@ -7,19 +7,21 @@ export const getDesignTemplatesTool: Tool<typeof parameters> = {
 	name: 'get_design_templates',
 	description: 'Lists available design templates which are used to create new proposals',
 	parameters,
+	output: designTemplatesSchema,
 	annotations: {
 		title: 'Get Design Templates',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute(_args, { api }) {
 		const result = await api.get('/settings/design-templates');
 		const parsed = designTemplatesSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

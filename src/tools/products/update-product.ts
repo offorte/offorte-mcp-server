@@ -1,4 +1,6 @@
 import type { Tool } from '../../core/tool.js';
+import { apiPath } from '../../utils/requests.js';
+import { messageOutput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { productRecurring, productSelectable } from '../../schemas/products.js';
 
@@ -20,15 +22,16 @@ export const updateProductTool: Tool<typeof parameters> = {
 	description:
 		'Replace all values of a catalog product. Read the product with get_products first and send every field, also the ones that do not change. Ask the user to confirm a price change first. Take vat_id only from get_vat_groups and directory_id only from get_product_directories, and never guess them. Existing proposals do not change',
 	parameters,
+	output: messageOutput,
 	annotations: {
 		title: 'Update Product',
 		readOnlyHint: false,
 		destructiveHint: true,
 		idempotentHint: true,
-		openWorldHint: true,
+		openWorldHint: false,
 	},
 	async execute({ product_id, ...product }, { api }) {
-		await api.patch(`/product/${product_id}/`, product);
+		await api.patch(apiPath`/product/${product_id}/`, product);
 
 		return `Product ${product_id} is saved.`;
 	},

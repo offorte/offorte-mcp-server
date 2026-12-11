@@ -1,4 +1,5 @@
 import type { Tool } from '../../core/tool.js';
+import { apiPath } from '../../utils/requests.js';
 import { z } from 'zod';
 import { personSchema, personWriteSchema } from '../../schemas/contacts.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
@@ -13,21 +14,22 @@ export const createContactPersonTool: Tool<typeof parameters> = {
 	description:
 		'Add a new person to an existing organisation. The new person id works as a receiver (contact_people) in create_proposal, copy_proposal and update_proposal. Returns the created person',
 	parameters,
+	output: personSchema,
 	annotations: {
 		title: 'Create Contact Person',
 		readOnlyHint: false,
 		destructiveHint: false,
 		idempotentHint: false,
-		openWorldHint: true,
+		openWorldHint: false,
 	},
 	async execute({ contact_id, custom_fields, ...fields }, { api }) {
-		const result = await api.post(`/contacts/${contact_id}/people/`, { ...fields, ...custom_fields });
+		const result = await api.post(apiPath`/contacts/${contact_id}/people/`, { ...fields, ...custom_fields });
 		const parsed = personSchema.safeParse(result);
 
 		if (!parsed.success) {
 			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

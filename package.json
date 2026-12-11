@@ -33,7 +33,7 @@
 		"@hono/node-server": "2.1.8",
 		"@modelcontextprotocol/hono": "2.0.2",
 		"@modelcontextprotocol/server": "2.4.0",
-		"axios": "1.9.0",
+		"axios": "1.22.0",
 		"dotenv": "16.5.0",
 		"hono": "4.13.19",
 		"outdent": "0.8.0",
@@ -60,7 +60,8 @@
 	},
 	"tsup": {
 		"entry": [
-			"src/server.ts"
+			"src/server.ts",
+			"src/library.ts"
 		],
 		"format": [
 			"esm"
@@ -100,5 +101,5 @@
 		"offorte mcp server",
 		"mcp server"
 	],
-	"packageManager": "pnpm@10.30.0+sha512.2b5753de015d480eeb88f5b5b61e0051f05b4301808a82ec8b840c9d2adf7748eb352c83f5c1593ca703ff1017295bc3fdd3119abb9686efc96b9fcb18200937"
+	"packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871"
 }

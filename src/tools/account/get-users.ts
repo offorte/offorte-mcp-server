@@ -7,19 +7,21 @@ export const getAccountUsersTool: Tool<typeof parameters> = {
 	name: 'get_account_users',
 	description: 'Lists all account users for the current account',
 	parameters,
+	output: accountUsersSchema,
 	annotations: {
 		title: 'Get Account Users',
 		readOnlyHint: true,
-		openWorldHint: true,
+		destructiveHint: false,
+		openWorldHint: false,
 	},
 	async execute(_args, { api }) {
 		const result = await api.get('/account/users');
 		const parsed = accountUsersSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };

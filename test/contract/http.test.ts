@@ -316,6 +316,31 @@ describe('HTTP start and shutdown', () => {
 		}
 	});
 
+	it('refuses a non-loopback Origin in single-account mode on a non-loopback address', async () => {
+		const server = await startHttpServer({
+			HOST: '0.0.0.0',
+			OFFORTE_ACCOUNT_NAME: ACCOUNT,
+			OFFORTE_API_KEY: API_KEY,
+			OFFORTE_API_HOST: mock.apiHost,
+		});
+
+		try {
+			const foreign = await rawRequest(server, '/mcp', {
+				headers: { Origin: 'http://attacker.example:3000', Host: 'attacker.example:3000' },
+				body: INITIALIZE_BODY,
+			});
+			expect(foreign.status).toBe(403);
+
+			const local = await rawRequest(server, '/mcp', { headers: { Origin: 'http://localhost:5173' }, body: INITIALIZE_BODY });
+			expect(local.status).toBe(200);
+
+			const noOrigin = await rawRequest(server, '/mcp', { body: INITIALIZE_BODY });
+			expect(noOrigin.status).toBe(200);
+		} finally {
+			await server.stop();
+		}
+	});
+
 	it('checks Host on /mcp only when ALLOWED_HOSTS is set', async () => {
 		const server = await startHttpServer({ ALLOWED_HOSTS: 'mcp.example.com, localhost', OFFORTE_API_HOST: mock.apiHost });
 

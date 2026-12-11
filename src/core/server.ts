@@ -1,6 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
-import { registerTools } from '../tools/register.js';
+import { registerTools, TOOLS } from '../tools/register.js';
 import type { OfforteCredentials } from '../utils/requests.js';
+import type { Tool } from './tool.js';
 
 export const SERVER_NAME = 'Offorte Proposals';
 
@@ -15,16 +16,29 @@ export const API_TIMEOUT_MS = 30_000;
 const TOOLS_LIST_CACHE_TTL_MS = 5 * 60 * 1000;
 
 export interface CreateServerOptions {
-	credentials: OfforteCredentials;
+	/** Not set: each tool call takes the credentials from the authInfo of its own request (see toAuthInfo) */
+	credentials?: OfforteCredentials;
 	apiHost: string;
 	version: string;
 	/** Require get_initial_context before other tools. Use it only for a server that lives as long as its connection. */
-	guard: boolean;
+	guard?: boolean;
 	apiTimeoutMs?: number;
+	/** The tools to register. Default: all tools. */
+	tools?: readonly Tool[];
+	/** Default: offorte-mcp-server/<version> */
+	userAgent?: string;
 }
 
 /** Builds a new server for one connection (stdio) or one request (HTTP). It holds no state that another instance can see. */
-export function createServer({ credentials, apiHost, version, guard, apiTimeoutMs = API_TIMEOUT_MS }: CreateServerOptions): McpServer {
+export function createServer({
+	credentials,
+	apiHost,
+	version,
+	guard = false,
+	apiTimeoutMs = API_TIMEOUT_MS,
+	tools = TOOLS,
+	userAgent = `offorte-mcp-server/${version}`,
+}: CreateServerOptions): McpServer {
 	const server = new McpServer(
 		{ name: SERVER_NAME, version },
 		{
@@ -33,7 +47,7 @@ export function createServer({ credentials, apiHost, version, guard, apiTimeoutM
 		},
 	);
 
-	registerTools({ server, credentials, apiHost, apiTimeoutMs, guard });
+	registerTools({ server, tools, credentials, apiHost, apiTimeoutMs, guard, userAgent });
 
 	return server;
 }

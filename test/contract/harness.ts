@@ -4,7 +4,9 @@ import { type IncomingHttpHeaders, request as httpRequest } from 'node:http';
 import { type AddressInfo, createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { type AuthInfo, fromJsonSchema, type JsonSchemaType } from '@modelcontextprotocol/server';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import type { ContractCase } from './cases.js';
 import type { MockApi, RecordedRequest } from './mock-api.js';
@@ -16,6 +18,30 @@ export const REPO_ROOT = resolve(import.meta.dirname, '../..');
 export const BUILT_SERVER = join(REPO_ROOT, 'dist/server.js');
 
 export const serverPath = () => process.env.CONTRACT_SERVER ?? BUILT_SERVER;
+
+export const BUILT_LIBRARY = join(REPO_ROOT, 'dist/library.js');
+
+/** The library entry of the build, or of the package that CONTRACT_LIBRARY names */
+export const libraryUrl = () => pathToFileURL(process.env.CONTRACT_LIBRARY ?? BUILT_LIBRARY).href;
+
+export const loadLibrary = async () => (await import(libraryUrl())) as typeof import('../../src/library.js');
+
+export type Library = Awaited<ReturnType<typeof loadLibrary>>;
+type ServerOptions = Parameters<Library['createServer']>[0];
+
+export function libraryHandler(library: Library, options: ServerOptions) {
+	return library.createMcpHandler(() => library.createServer(options), { onerror: () => {} });
+}
+
+/** A client whose every request reaches `handler` with `authInfo`, without a network listener */
+export async function connectHandler(handler: ReturnType<typeof libraryHandler>, authInfo: AuthInfo | undefined, era: Era = 'legacy') {
+	const transport = new StreamableHTTPClientTransport(new URL('http://library.test/mcp'), {
+		fetch: (input, init) => handler.fetch(new Request(input, init), { authInfo }),
+	});
+	const client = new Client({ name: 'contract-test', version: '1.0.0' }, clientOptions(era));
+	await client.connect(transport);
+	return client;
+}
 
 /**
  * An empty working folder for a spawned server. The server loads `.env` from its working folder,
@@ -91,6 +117,24 @@ export async function callTool(client: Client, mock: MockApi, testCase: Contract
 
 	outcome.requests = [...mock.requests];
 	return normalize(outcome, mock);
+}
+
+/**
+ * Checks structured content against the listed outputSchema the way a client on SDK 1.x does: on every result, also on an error result.
+ * The v2 client skips the check when isError is set, so it would not see a mismatch. Returns the problem, or undefined.
+ */
+export async function listedOutputCheck(client: Client) {
+	const { tools } = await client.listTools();
+	const checks = new Map(tools.filter((tool) => tool.outputSchema).map((tool) => [tool.name, fromJsonSchema(tool.outputSchema as JsonSchemaType)]));
+
+	return async (toolName: string, outcome: ToolOutcome) => {
+		const check = checks.get(toolName);
+		if (!check || outcome.result?.structuredContent === undefined) {
+			return undefined;
+		}
+		const checked = await check['~standard'].validate(outcome.result.structuredContent);
+		return checked.issues ? JSON.stringify(checked.issues) : undefined;
+	};
 }
 
 export interface HttpServer {

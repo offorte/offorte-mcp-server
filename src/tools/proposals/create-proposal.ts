@@ -23,21 +23,22 @@ export const createProposalTool: Tool<typeof parameters> = {
 	name: 'create_proposal',
 	description: 'Create a new proposal',
 	parameters,
+	output: createProposalSchema,
 	annotations: {
 		title: 'Create Proposal',
 		readOnlyHint: false,
 		destructiveHint: false,
 		idempotentHint: false,
-		openWorldHint: true,
+		openWorldHint: false,
 	},
 	async execute(params, { api }) {
 		const result = await api.post('/proposals/', params);
 		const parsed = createProposalSchema.safeParse(result);
 
 		if (!parsed.success) {
-			throwApiInvalidResponseError(parsed.error);
+			return throwApiInvalidResponseError(parsed.error);
 		}
 
-		return JSON.stringify(parsed.data);
+		return parsed.data;
 	},
 };
