@@ -284,12 +284,17 @@
 		},
 		{
 			"name": "search_contact_organisations",
-			"description": "Search for organisations by name in the contacts",
+			"description": "Search for organisations by name in the contacts. A page has at most 50 results. A page with fewer than 50 is the last page.",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
 					"search": {
 						"type": "string"
+					},
+					"page": {
+						"type": "integer",
+						"minimum": 1,
+						"description": "Page number, starting at 1"
 					}
 				},
 				"required": [
@@ -306,12 +311,17 @@
 		},
 		{
 			"name": "search_contact_people",
-			"description": "Search for people by name in the contacts",
+			"description": "Search for people by name in the contacts. A page has at most 50 results. A page with fewer than 50 is the last page.",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
 					"search": {
 						"type": "string"
+					},
+					"page": {
+						"type": "integer",
+						"minimum": 1,
+						"description": "Page number, starting at 1"
 					}
 				},
 				"required": [
@@ -328,12 +338,17 @@
 		},
 		{
 			"name": "search_proposals",
-			"description": "Search for proposals by query",
+			"description": "Search for proposals by query. A page has at most 50 results. A page with fewer than 50 is the last page.",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
 					"search": {
 						"type": "string"
+					},
+					"page": {
+						"type": "integer",
+						"minimum": 1,
+						"description": "Page number, starting at 1"
 					}
 				},
 				"required": [
@@ -1873,6 +1888,25 @@
 				"isError": false
 			}
 		},
+		"search_contact_organisations/page": {
+			"requests": [
+				{
+					"method": "GET",
+					"path": "/api/v2/acme/contacts/organisations/",
+					"query": {
+						"query": "Acme & Co/1",
+						"page": "2"
+					},
+					"authorization": "Bearer ofk_test_acme"
+				}
+			],
+			"result": {
+				"text": [
+					"[]"
+				],
+				"isError": false
+			}
+		},
 		"search_contact_people": {
 			"requests": [
 				{
@@ -1891,6 +1925,25 @@
 				"isError": false
 			}
 		},
+		"search_contact_people/page": {
+			"requests": [
+				{
+					"method": "GET",
+					"path": "/api/v2/acme/contacts/people/",
+					"query": {
+						"query": "Bo",
+						"page": "2"
+					},
+					"authorization": "Bearer ofk_test_acme"
+				}
+			],
+			"result": {
+				"text": [
+					"[]"
+				],
+				"isError": false
+			}
+		},
 		"search_proposals": {
 			"requests": [
 				{
@@ -1905,6 +1958,25 @@
 			"result": {
 				"text": [
 					"[{\"id\":100,\"name\":\"Website\",\"account_user_id\":1,\"contact_id\":10,\"contact_name\":\"Acme BV\",\"date_created\":\"2026-02-01 09:00:00\",\"directory_id\":null,\"price_total\":\"1000.00\",\"proposal_nr\":\"2026-001\",\"status\":\"open\",\"version_id\":200,\"extra\":\"kept\"}]"
+				],
+				"isError": false
+			}
+		},
+		"search_proposals/page": {
+			"requests": [
+				{
+					"method": "GET",
+					"path": "/api/v2/acme/proposals/open/",
+					"query": {
+						"query": "web site",
+						"page": "2"
+					},
+					"authorization": "Bearer ofk_test_acme"
+				}
+			],
+			"result": {
+				"text": [
+					"[]"
 				],
 				"isError": false
 			}

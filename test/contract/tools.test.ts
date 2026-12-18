@@ -210,6 +210,35 @@ describe('starter guard over stdio', () => {
 	});
 });
 
+describe('full page of a search tool', () => {
+	it.each(['search_proposals', 'search_contact_people', 'search_contact_organisations'])('%s marks a page of 50, and keeps the text', async (tool) => {
+		const mock = await startMockApi();
+		const client = await connectStdio(mock);
+		const { args, answers } = CASES.find(({ id }) => id === tool)!;
+		const [item] = answers![0].body as unknown[];
+		const itemText = baseline.cases[tool].result!.text[0].slice(1, -1);
+
+		try {
+			await callTool(client, mock, CASES[0]);
+			const outputProblem = await listedOutputCheck(client);
+
+			for (const [count, marker] of [
+				[49, {}],
+				[50, { full_page: true }],
+			] as const) {
+				const outcome = await callTool(client, mock, { id: tool, tool, kind: 'success', args, answers: [{ body: Array(count).fill(item) }] });
+				const text = `[${Array(count).fill(itemText).join(',')}]`;
+
+				expect(outcome.result).toEqual({ text: [text], isError: false, structuredContent: { result: JSON.parse(text), ...marker } });
+				expect(await outputProblem(tool, outcome)).toBeUndefined();
+			}
+		} finally {
+			await client.close();
+			await mock.close();
+		}
+	});
+});
+
 describe('send_proposal over stdio', () => {
 	let mock: MockApi;
 	let client: Client;

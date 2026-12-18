@@ -77,6 +77,28 @@ describe('the library factory', () => {
 		}
 	});
 
+	it('refuses a call above maxToolInputElements, and accepts the same call without the option', async () => {
+		const mock = await startMockApi();
+		const authInfo = library.toAuthInfo({ accountName: ACCOUNT, apiKey: API_KEY });
+		const searchPage = CASES.find(({ id }) => id === 'search_proposals/page')!;
+		const limited = await connectHandler(libraryHandler(library, { apiHost: mock.apiHost, version: VERSION, maxToolInputElements: 1 }), authInfo);
+		const unlimited = await connectHandler(libraryHandler(library, { apiHost: mock.apiHost, version: VERSION }), authInfo);
+
+		try {
+			const refused = await callTool(limited, mock, searchPage);
+			expect(refused.result?.isError).toBe(true);
+			expect(refused.result?.text[0]).toContain('arguments contain more than the maximum of 1 elements');
+			expect(refused.requests).toEqual([]);
+
+			const accepted = await callTool(unlimited, mock, searchPage);
+			expect(accepted.result?.isError).toBe(false);
+			expect(accepted.requests).toHaveLength(1);
+		} finally {
+			await Promise.all([limited.close(), unlimited.close()]);
+			await mock.close();
+		}
+	});
+
 	it('starts no server and reads no environment on import', async () => {
 		const script = `const lib = await import(${JSON.stringify(libraryUrl())}); console.log(typeof lib.createServer, lib.TOOLS.length);`;
 		const child = spawn(process.execPath, ['--input-type=module', '-e', script], {

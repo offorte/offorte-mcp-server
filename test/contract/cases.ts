@@ -126,8 +126,17 @@ export const CASES: ContractCase[] = [
 		args: { search: 'Acme & Co/1' },
 		answers: [ok(organisations)],
 	},
+	{
+		id: 'search_contact_organisations/page',
+		tool: 'search_contact_organisations',
+		kind: 'success',
+		args: { search: 'Acme & Co/1', page: 2 },
+		answers: [ok([])],
+	},
 	{ id: 'search_contact_people', tool: 'search_contact_people', kind: 'success', args: { search: 'Bo' }, answers: [ok(contactPeople)] },
+	{ id: 'search_contact_people/page', tool: 'search_contact_people', kind: 'success', args: { search: 'Bo', page: 2 }, answers: [ok([])] },
 	{ id: 'search_proposals', tool: 'search_proposals', kind: 'success', args: { search: 'web site' }, answers: [ok([proposalListItem])] },
+	{ id: 'search_proposals/page', tool: 'search_proposals', kind: 'success', args: { search: 'web site', page: 2 }, answers: [ok([])] },
 
 	{
 		id: 'create_contact',

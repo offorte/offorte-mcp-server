@@ -76,19 +76,22 @@ export const TOOLS: readonly Tool[] = [
 ];
 
 const outputSchemas = new WeakMap<z.ZodType, ReturnType<typeof fromJsonSchema>>();
+// Separate, because a tool with pages and a tool without can share one schema
+const pagedOutputSchemas: typeof outputSchemas = new WeakMap();
 
 /**
  * The listed and checked output schema. Zod cannot write a transform as JSON Schema, so a transformed value accepts any JSON value.
  * The root states type object, so the SDK never wraps a result of the tool, also not an error result.
  * Built once per schema, because the HTTP entries build a server per request.
  */
-function outputSchema(schema: z.ZodType) {
-	let converted = outputSchemas.get(schema);
+function outputSchema(schema: z.ZodType, paged: boolean) {
+	const cache = paged ? pagedOutputSchemas : outputSchemas;
+	let converted = cache.get(schema);
 
 	if (!converted) {
-		const json = z.toJSONSchema(structuredOutputSchema(schema), { io: 'output', unrepresentable: 'any' });
+		const json = z.toJSONSchema(structuredOutputSchema(schema, paged), { io: 'output', unrepresentable: 'any' });
 		converted = fromJsonSchema({ ...json, type: 'object' } as JsonSchemaType);
-		outputSchemas.set(schema, converted);
+		cache.set(schema, converted);
 	}
 	return converted;
 }
@@ -116,7 +119,7 @@ export function registerTools({ server, tools, credentials, apiHost, apiTimeoutM
 				title: tool.annotations.title,
 				description: tool.description,
 				inputSchema: tool.parameters,
-				...(tool.output ? { outputSchema: outputSchema(tool.output) } : {}),
+				...(tool.output ? { outputSchema: outputSchema(tool.output, tool.pageSize !== undefined) } : {}),
 				annotations: tool.annotations,
 			},
 			(args, ctx) => {
