@@ -39,6 +39,9 @@ export interface OfforteApi {
 	getAfterWrite<T extends z.ZodType>(url: string, schema: T, saved: string): Promise<z.output<T>>;
 }
 
+/** The most items that the Offorte API returns on one page of a list */
+export const PAGE_SIZE = 50;
+
 const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
 const INVALID_PATH_MESSAGE = 'Request refused: an id in the input is not valid. Use the id exactly as a tool returned it.';

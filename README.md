@@ -75,8 +75,8 @@ More tools might be added in the future, based on reallife results & user feedba
 - **create_contact** – Create a new contact (organisation or person/individual)
 - **create_contact_person** – Add a new person to an existing organisation
 - **get_contact_details** - Get all details for a contact by id
-- **search_contact_organisations** - Search for organisations by name in the contacts
-- **search_contact_people** - Search for people by name in the contacts
+- **search_contact_organisations** - Search for organisations by name in the contacts, 50 per page
+- **search_contact_people** - Search for people by name in the contacts, 50 per page
 - **update_contact** – Change an organisation or a person contact. Only the sent fields change
 - **update_contact_person** – Change a person of an organisation. Only the sent fields change
 
@@ -92,7 +92,7 @@ More tools might be added in the future, based on reallife results & user feedba
 - **get_proposal_details** – Get all details for a proposal by id, including its price tables with their Unique IDs and rows
 - **get_proposal_directories** – Get all proposal directories grouped by status
 - **list_proposals** – List proposals by status, optionally of one directory, 50 per page
-- **search_proposals** – Search for proposals by query
+- **search_proposals** – Search for proposals by query, 50 per page
 - **send_proposal** – Send a proposal to its assigned contacts
 - **update_proposal** – Change proposal details: name, user, contact and receivers, tags, custom fields, manual total, design or text template. Only the sent fields change
 - **update_proposal_pricetables** – Replace all rows of the named price tables in a proposal. Tables need a Unique ID. A Unique ID is text: copy it exactly from the price table settings, including any leading zeroes (`001` is not `1`), and never guess or normalize it. Won and lost proposals cannot be updated
@@ -118,7 +118,7 @@ More tools might be added in the future, based on reallife results & user feedba
 ### Results <!-- omit in toc -->
 
 Every tool declares a `title` and the hints `readOnlyHint`, `destructiveHint`, and `openWorldHint`. Hints help the AI app decide when to ask you first. They do not guarantee that it asks.
-A successful call returns the data as `structuredContent` and the same data as JSON text. A list is in `structuredContent.result`, and a message is in `structuredContent.message`. Tools with a stable result shape also declare an `outputSchema`.
+A successful call returns the data as `structuredContent` and the same data as JSON text. A list is in `structuredContent.result`, and a message is in `structuredContent.message`. A search tool adds `structuredContent.full_page: true` when the page is full, so the next page can have more results. Tools with a stable result shape also declare an `outputSchema`.
 A request path holds each id as one path segment. An id with `/`, `\`, or a `.` or `..` segment, also percent-encoded, gets an error before any API call.
 
 ## MCP Clients
@@ -195,6 +195,7 @@ On `SIGTERM`, the server keeps serving for 5 seconds, then stops taking connecti
 Take `createMcpHandler` from this entry, not from your own `@modelcontextprotocol/server` import. A handler from another copy of the SDK does not recognize the server, and a request on protocol revision `2026-07-28` then gets `500`.
 Without `credentials`, each tool call reads the API token and account name from the `authInfo` of its own request. Build that value with `toAuthInfo({ accountName, apiKey })`.
 `tools` sets the tools that the server registers. The default is all tools. A tool that throws a `UserError` shows its message as it is, and its `extras` as `structuredContent`. For a tool with an `output` schema, `extras` can hold only `method`, `url`, `status`, `statusText`, `data`, `code`, and `errors`.
+`maxToolInputElements` sets the most array elements and object members, added up, in the arguments of one tool call. A call above it gets an error and makes no API call. The default is no limit.
 
 ```ts
 import { createMcpHandler, createServer, toAuthInfo } from '@offorte/mcp-server/dist/library.js';
@@ -250,5 +251,5 @@ Check the NPM scripts for all commands, below is a short summary of the most imp
 | `pnpm format`  | Format code using Prettier and ESLint |
 
 `pnpm dev` opens the MCP Inspector in the terminal, and `pnpm inspect` opens it in the browser. Both run the source and need Node.js `24.22.1` or newer.
-The contract tests compare every tool with values recorded from the FastMCP version (commit `4037cda`) in `test/contract/baseline.json`. Later changes to tool descriptions and to the `get_initial_context` text are made in that file on purpose.
+The contract tests compare every tool with values recorded from the FastMCP version (commit `4037cda`) in `test/contract/baseline.json`. Later changes to tool descriptions, inputs, and cases, and to the `get_initial_context` text, are made in that file on purpose.
 `node --expose-gc --import tsx test/memory-check.ts` checks that HTTP mode does not grow its memory per request.

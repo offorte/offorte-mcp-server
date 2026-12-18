@@ -36,6 +36,8 @@ export interface Tool<P extends z.ZodType<Record<string, unknown>> = z.ZodType<R
 	annotations: ToolAnnotations;
 	/** The shape of the structured result. Set it only when the result shape is stable. */
 	output?: z.ZodType;
+	/** For a list with pages: the most items on one page. A full page adds full_page to the structured content. */
+	pageSize?: number;
 	execute(args: z.output<P>, context: ToolContext): Promise<ToolValue>;
 }
 
@@ -44,11 +46,14 @@ export interface Tool<P extends z.ZodType<Record<string, unknown>> = z.ZodType<R
  * With an array output schema the SDK would wrap every result of the tool on 2025 protocols, also error results,
  * and that would change the error shape.
  */
-function structuredContentOf(value: ToolValue): Record<string, unknown> {
+function structuredContentOf(value: ToolValue, pageSize = Infinity): Record<string, unknown> {
 	if (typeof value === 'string') {
 		return { message: value };
 	}
-	return Array.isArray(value) ? { result: value } : (value as Record<string, unknown>);
+	if (Array.isArray(value)) {
+		return value.length >= pageSize ? { result: value, full_page: true } : { result: value };
+	}
+	return value as Record<string, unknown>;
 }
 
 /** The structured content of a failed API call: the 3.0.0 fields, or `{ err }` for a failure without an HTTP answer */
@@ -65,20 +70,22 @@ const ERROR_CONTENT = z.union([
 	z.strictObject({ err: z.unknown() }),
 ]);
 
+const FULL_PAGE = z.literal(true).optional().describe('Set when the page is full. The next page can have more results');
+
 /**
  * The listed output schema for `Tool.output`: the result with the same object rule as the structured content, or the error shape.
  * MCP clients on SDK 1.x check structured content against the listed schema also on an error result.
  */
-export function structuredOutputSchema(output: z.ZodType): z.ZodType {
-	const result = output instanceof z.ZodArray ? z.object({ result: output }) : output;
+export function structuredOutputSchema(output: z.ZodType, paged: boolean): z.ZodType {
+	const result = output instanceof z.ZodArray ? z.object({ result: output, ...(paged ? { full_page: FULL_PAGE } : {}) }) : output;
 	return z.union([result, ERROR_CONTENT]);
 }
 
-function successResult(value: ToolValue): CallToolResult {
+function successResult(value: ToolValue, pageSize?: number): CallToolResult {
 	// The text copy is the same text that the tool returned before it had structured content
 	const text = typeof value === 'string' ? value : JSON.stringify(value);
 
-	return { content: [{ type: 'text', text }], structuredContent: structuredContentOf(value) };
+	return { content: [{ type: 'text', text }], structuredContent: structuredContentOf(value, pageSize) };
 }
 
 export function toolErrorResult(toolName: string, error: unknown): CallToolResult {
@@ -99,7 +106,7 @@ export function toolErrorResult(toolName: string, error: unknown): CallToolResul
 
 export async function runTool<P extends z.ZodType<Record<string, unknown>>>(tool: Tool<P>, args: z.output<P>, context: ToolContext): Promise<CallToolResult> {
 	try {
-		return successResult(await tool.execute(args, context));
+		return successResult(await tool.execute(args, context), tool.pageSize);
 	} catch (error) {
 		return toolErrorResult(tool.name, error);
 	}

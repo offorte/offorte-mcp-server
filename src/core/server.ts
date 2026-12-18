@@ -27,6 +27,8 @@ export interface CreateServerOptions {
 	tools?: readonly Tool[];
 	/** Default: offorte-mcp-server/<version> */
 	userAgent?: string;
+	/** The most array elements and object members, added up, in the arguments of one tool call. Default: no limit. */
+	maxToolInputElements?: number;
 }
 
 /** Builds a new server for one connection (stdio) or one request (HTTP). It holds no state that another instance can see. */
@@ -38,11 +40,13 @@ export function createServer({
 	apiTimeoutMs = API_TIMEOUT_MS,
 	tools = TOOLS,
 	userAgent = `offorte-mcp-server/${version}`,
+	maxToolInputElements,
 }: CreateServerOptions): McpServer {
 	const server = new McpServer(
 		{ name: SERVER_NAME, version },
 		{
 			instructions: SERVER_INSTRUCTIONS,
+			maxToolInputElements,
 			cacheHints: { 'tools/list': { ttlMs: TOOLS_LIST_CACHE_TTL_MS, cacheScope: 'private' } },
 		},
 	);
