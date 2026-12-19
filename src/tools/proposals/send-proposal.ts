@@ -11,6 +11,10 @@ const parameters = z.object({
 	send_method: z.enum(['offorte', 'self']).optional().meta({ default: 'offorte' }),
 	send_message: z.string().optional(),
 	password_reset: z.boolean().optional(),
+	include_proposal_links: z
+		.boolean()
+		.optional()
+		.describe('Set to false to leave the proposal_link of each receiver out of the result. Can only be false with send_method offorte. Default: true'),
 });
 
 export const sendProposalTool: Tool<typeof parameters> = {

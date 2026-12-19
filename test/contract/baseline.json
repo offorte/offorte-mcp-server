@@ -855,6 +855,10 @@
 					},
 					"password_reset": {
 						"type": "boolean"
+					},
+					"include_proposal_links": {
+						"type": "boolean",
+						"description": "Set to false to leave the proposal_link of each receiver out of the result. Can only be false with send_method offorte. Default: true"
 					}
 				},
 				"required": [

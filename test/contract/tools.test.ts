@@ -255,12 +255,13 @@ describe('send_proposal over stdio', () => {
 		await mock?.close();
 	});
 
-	it("keeps today's inputs: only proposal_id is required, and recipients is no input", async () => {
+	it('requires only proposal_id, and recipients is no input', async () => {
 		const { tools } = (await client.listTools()) as unknown as { tools: ListedTool[] };
 		const send = tools.find(({ name }) => name === 'send_proposal')!;
 
 		expect(send.inputSchema.required).toEqual(['proposal_id']);
 		expect(Object.keys(send.inputSchema.properties ?? {}).sort()).toEqual([
+			'include_proposal_links',
 			'password_reset',
 			'proposal_id',
 			'send_message',
@@ -283,6 +284,22 @@ describe('send_proposal over stdio', () => {
 		]);
 		expect(outcome.result?.structuredContent).toEqual({ receivers: [receiver] });
 		expect(JSON.parse(outcome.result?.text[0] ?? '')).toEqual({ receivers: [receiver] });
+	});
+
+	it('passes include_proposal_links false on, and accepts receivers without a proposal_link', async () => {
+		const withoutLink = { email: receiver.email, fullname: receiver.fullname, id: receiver.id };
+		const outputProblem = await listedOutputCheck(client);
+		const outcome = await callTool(client, mock, {
+			id: 'send',
+			tool: 'send_proposal',
+			kind: 'success',
+			args: { proposal_id: 100, include_proposal_links: false },
+			answers: [{ body: { receivers: [withoutLink] } }],
+		});
+
+		expect(outcome.requests.map(({ body }) => body)).toEqual([{ include_proposal_links: false }]);
+		expect(outcome.result).toMatchObject({ isError: false, structuredContent: { receivers: [withoutLink] } });
+		expect(await outputProblem('send_proposal', outcome)).toBeUndefined();
 	});
 
 	it('sends only the fields that the caller set, and no recipients field', async () => {
