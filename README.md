@@ -93,7 +93,7 @@ More tools might be added in the future, based on reallife results & user feedba
 - **get_proposal_directories** – Get all proposal directories grouped by status
 - **list_proposals** – List proposals by status, optionally of one directory, 50 per page
 - **search_proposals** – Search for proposals by query, 50 per page
-- **send_proposal** – Send a proposal to its assigned contacts
+- **send_proposal** – Send a proposal to its assigned contacts. Set `include_proposal_links` to `false` to leave the personal proposal links out of the result
 - **update_proposal** – Change proposal details: name, user, contact and receivers, tags, custom fields, manual total, design or text template. Only the sent fields change
 - **update_proposal_pricetables** – Replace all rows of the named price tables in a proposal. Tables need a Unique ID. A Unique ID is text: copy it exactly from the price table settings, including any leading zeroes (`001` is not `1`), and never guess or normalize it. Won and lost proposals cannot be updated
 - **update_proposal_status** – Change the status of a proposal. Won, lost and closed can run automations. A won proposal cannot change status with this tool

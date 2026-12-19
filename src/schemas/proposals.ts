@@ -124,7 +124,7 @@ export const sendProposalReceiverSchema = z.object({
 	email: z.string(),
 	fullname: z.string(),
 	id: z.number(),
-	proposal_link: z.string(),
+	proposal_link: z.string().optional(),
 });
 
 export const sendProposalSchema = z.object({
