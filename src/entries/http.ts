@@ -1,11 +1,12 @@
+import type { Server } from 'node:http';
 import { serve } from '@hono/node-server';
 import { hostHeaderValidation, localhostOriginValidation } from '@modelcontextprotocol/hono';
-import { createMcpHandler, localhostAllowedOrigins, validateOriginHeader } from '@modelcontextprotocol/server';
+import { createMcpHandler, localhostAllowedOrigins, PARSE_ERROR, readRequestBody, validateOriginHeader } from '@modelcontextprotocol/server';
 import { type Context, Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { toAuthInfo } from '../core/auth.js';
-import { API_TIMEOUT_MS, createServer } from '../core/server.js';
+import { createServer } from '../core/server.js';
 import type { OfforteCredentials } from '../utils/requests.js';
 
 const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '::1'];
@@ -14,8 +15,15 @@ const BEARER_API_KEY = /^Bearer\s+(ofk_\S+)$/i;
 
 // A load balancer that checks /ready every few seconds stops sending traffic within this delay
 const DRAIN_DELAY_MS = 5_000;
-// Covers one Offorte API call, so a running single-call write is not cut
-const SHUTDOWN_WAIT_MS = API_TIMEOUT_MS;
+// Together with the drain below 10 seconds, the default stop grace period of Docker
+const SHUTDOWN_WAIT_MS = 4_000;
+
+// Above the time of a tool with three Offorte API calls that all take the full API timeout
+const ANSWER_TIMEOUT_MS = 120_000;
+const MAX_CONNECTIONS = 100;
+const MAX_REQUEST_BODY_BYTES = 1024 * 1024;
+// A price row has at most 19 fields and is one element itself, so this fits about 1,000 full rows
+const MAX_TOOL_INPUT_ELEMENTS = 20_000;
 
 // FastMCP's CORS headers plus the account header and WWW-Authenticate, so localhost browser clients keep working
 const CORS_HEADERS = {
@@ -44,10 +52,12 @@ export interface HttpOptions {
 	allowedHosts: string[] | undefined;
 	/** Set: every request uses this account. Not set: each request sends its own credentials. */
 	credentials: OfforteCredentials | undefined;
+	/** The most time for one request and its answer. Then the server closes the connection. */
+	answerTimeoutMs?: number;
 }
 
-function jsonRpcError(c: Context, status: ContentfulStatusCode, message: string, headers?: Record<string, string>) {
-	return c.json({ jsonrpc: '2.0', error: { code: -32000, message }, id: null }, status, headers);
+function jsonRpcError(c: Context, status: ContentfulStatusCode, message: string, headers?: Record<string, string>, code = -32000) {
+	return c.json({ jsonrpc: '2.0', error: { code, message }, id: null }, status, headers);
 }
 
 function requestCredentials(c: Context): OfforteCredentials | undefined {
@@ -60,11 +70,21 @@ function requestCredentials(c: Context): OfforteCredentials | undefined {
 	return { accountName, apiKey };
 }
 
+function parseJson(text: string): unknown {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return undefined;
+	}
+}
+
 export function createHttpApp({ apiHost, version, host, allowedHosts, credentials }: HttpOptions) {
 	const state = { shuttingDown: false };
 	// Each tool call reads the credentials from the authInfo of its own request
-	const handler = createMcpHandler(() => createServer({ apiHost, version }), {
+	const handler = createMcpHandler(() => createServer({ apiHost, version, maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS }), {
 		onerror: (error) => console.error(error),
+		maxSubscriptions: 0,
+		maxRequestBodySize: MAX_REQUEST_BODY_BYTES,
 	});
 
 	const app = new Hono();
@@ -94,41 +114,73 @@ export function createHttpApp({ apiHost, version, host, allowedHosts, credential
 
 	app.on(['GET', 'DELETE'], '/mcp', (c) => jsonRpcError(c, 405, 'Method not allowed.', { Allow: 'POST' }));
 
-	app.post('/mcp', (c) => {
-		if (credentials) {
-			if (c.req.header(ACCOUNT_HEADER) !== undefined) {
-				return jsonRpcError(c, 400, `This server runs in single-account mode. Remove the ${ACCOUNT_HEADER} header.`);
-			}
-			return handler.fetch(c.req.raw, { authInfo: toAuthInfo(credentials) });
+	app.post('/mcp', async (c) => {
+		if (credentials && c.req.header(ACCOUNT_HEADER) !== undefined) {
+			return jsonRpcError(c, 400, `This server runs in single-account mode. Remove the ${ACCOUNT_HEADER} header.`);
 		}
 
-		const perRequest = requestCredentials(c);
+		const requestAccount = credentials ?? requestCredentials(c);
 
-		if (!perRequest) {
+		if (!requestAccount) {
 			return jsonRpcError(c, 401, `Send Authorization: Bearer <Offorte API key> and ${ACCOUNT_HEADER}: <account name>.`, {
 				'WWW-Authenticate': 'Bearer',
 			});
 		}
-		return handler.fetch(c.req.raw, { authInfo: toAuthInfo(perRequest) });
+
+		const request = c.req.raw;
+		const body = await readRequestBody(request, MAX_REQUEST_BODY_BYTES).catch(() => undefined);
+
+		if (!body) {
+			return jsonRpcError(c, 400, 'Parse error: the request body could not be read', undefined, PARSE_ERROR);
+		}
+		if (body.tooLarge) {
+			// Without a Content-Length, the read stopped halfway. Drop the rest, or the next request on this connection fails.
+			// The HTTP server closes the connection when the rest takes too long.
+			if (!request.headers.has('Content-Length')) {
+				request.body?.pipeTo(new WritableStream()).catch(() => {});
+			}
+			return jsonRpcError(c, 413, `The request body is larger than ${MAX_REQUEST_BODY_BYTES} bytes.`);
+		}
+
+		const parsedBody = parseJson(body.text);
+
+		if (Array.isArray(parsedBody)) {
+			return jsonRpcError(c, 400, 'Send one JSON-RPC message per request. Batches are not supported.');
+		}
+		// The handler answers a body that is not JSON, so it gets the text too.
+		// It also gets a new request: with the one that was read, memory grows under a steady load.
+		return handler.fetch(new Request(request, { body: body.text }), { authInfo: toAuthInfo(requestAccount), parsedBody });
 	});
 
-	return { app, state };
+	return { app, state, handler };
 }
 
 export function startHttp(options: HttpOptions) {
-	const { app, state } = createHttpApp(options);
+	const { app, state, handler } = createHttpApp(options);
+	const { answerTimeoutMs = ANSWER_TIMEOUT_MS } = options;
 	const mode = options.credentials ? 'one account from the environment' : 'credentials from each request';
 
 	const server = serve({ fetch: app.fetch, hostname: options.host, port: options.port }, ({ port }) => {
 		console.error(`Offorte MCP server is running at http://${options.host}:${port}/mcp (${mode})`);
+	}) as Server;
+
+	server.maxConnections = MAX_CONNECTIONS;
+	server.on('request', (_request, response) => {
+		// Closing the connection also stops the running tool call
+		const timer = setTimeout(() => response.destroy(), answerTimeoutMs);
+		response.once('close', () => clearTimeout(timer));
 	});
+
+	const stop = () => handler.close().finally(() => process.exit(0));
 
 	process.once('SIGTERM', () => {
 		state.shuttingDown = true;
 
 		setTimeout(() => {
-			server.close(() => process.exit(0));
-			setTimeout(() => process.exit(0), SHUTDOWN_WAIT_MS);
+			server.close(stop);
+			setTimeout(stop, SHUTDOWN_WAIT_MS);
 		}, DRAIN_DELAY_MS);
 	});
+
+	return server;
 }

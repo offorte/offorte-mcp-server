@@ -2,11 +2,10 @@
  * Checks that HTTP mode does not grow its memory per request.
  * Run: node --expose-gc --import tsx test/memory-check.ts
  */
-import { serve } from '@hono/node-server';
 import type { AddressInfo } from 'node:net';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createHttpApp } from '../src/entries/http.js';
+import { startHttp } from '../src/entries/http.js';
 import { CASES } from './contract/cases.js';
 import type { ToolOutcome } from './contract/harness.js';
 import { startMockApi } from './contract/mock-api.js';
@@ -39,8 +38,7 @@ mock.respond = (request) => {
 	return { body: answers.get(route) ?? {} };
 };
 
-const { app } = createHttpApp({ apiHost: mock.apiHost, version: 'memory-check', host: '127.0.0.1', port: 0, allowedHosts: undefined, credentials: undefined });
-const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 });
+const server = startHttp({ apiHost: mock.apiHost, version: 'memory-check', host: '127.0.0.1', port: 0, allowedHosts: undefined, credentials: undefined });
 await new Promise((resolve) => server.once('listening', resolve));
 const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/mcp`;
 

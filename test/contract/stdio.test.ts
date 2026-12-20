@@ -92,6 +92,17 @@ describe('stdio', () => {
 		expect(stdout).toBe('');
 	});
 
+	it.each(['http://api.example/api/v2/', 'http://localhost.example/', 'https://user:ofk_test_secret@api.example/', 'ftp://localhost/', 'api.example'])(
+		'refuses to start with the API host %s, and prints no API key',
+		async (apiHost) => {
+			const { code, stderr } = await runServer({ OFFORTE_ACCOUNT_NAME: ACCOUNT, OFFORTE_API_KEY: 'ofk_test_secret', OFFORTE_API_HOST: apiHost });
+
+			expect(code).toBe(1);
+			expect(stderr).toContain('Use an https: URL without a user name or password');
+			expect(stderr).not.toContain('ofk_test_secret');
+		},
+	);
+
 	it('writes only MCP messages to stdout', async () => {
 		const initialize = {
 			jsonrpc: '2.0',

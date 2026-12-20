@@ -1,9 +1,10 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
+import { idInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { personSchema, personWriteSchema } from '../../schemas/contacts.js';
 
-const parameters = z.object({ contact_id: z.number().describe('The organisation of the person'), person_id: z.number() }).extend(personWriteSchema.shape);
+const parameters = z.object({ contact_id: idInput.describe('The organisation of the person'), person_id: idInput }).extend(personWriteSchema.shape);
 
 export const updateContactPersonTool: Tool<typeof parameters> = {
 	name: 'update_contact_person',

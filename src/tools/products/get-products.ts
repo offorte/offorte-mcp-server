@@ -1,11 +1,12 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
+import { idInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { productsSchema } from '../../schemas/products.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
 
 const parameters = z.object({
-	directory_id: z.number().describe('See get_product_directories'),
+	directory_id: idInput.describe('See get_product_directories'),
 });
 
 export const getProductsTool: Tool<typeof parameters> = {

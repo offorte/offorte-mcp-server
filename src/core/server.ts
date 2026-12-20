@@ -47,6 +47,8 @@ export function createServer({
 		{
 			instructions: SERVER_INSTRUCTIONS,
 			maxToolInputElements,
+			// The tools are fixed when the server is built
+			capabilities: { tools: { listChanged: false } },
 			cacheHints: { 'tools/list': { ttlMs: TOOLS_LIST_CACHE_TTL_MS, cacheScope: 'private' } },
 		},
 	);

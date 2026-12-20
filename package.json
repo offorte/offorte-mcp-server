@@ -21,9 +21,9 @@
 	},
 	"scripts": {
 		"build": "tsup && chmod 755 dist/server.js",
-		"dev": "mcp-inspector --tui -- tsx src/server.ts",
+		"dev": "mcp-inspector --tui -- node --env-file-if-exists=.env --import tsx src/server.ts",
 		"format": "prettier --write . && eslint --fix .",
-		"inspect": "CLIENT_PORT=8001 mcp-inspector -- tsx src/server.ts",
+		"inspect": "CLIENT_PORT=8001 mcp-inspector -- node --env-file-if-exists=.env --import tsx src/server.ts",
 		"lint": "prettier --check . && eslint . && tsc --noEmit",
 		"prepublishOnly": "npm run build",
 		"start": "node dist/server.js",
@@ -34,7 +34,6 @@
 		"@modelcontextprotocol/hono": "2.0.2",
 		"@modelcontextprotocol/server": "2.4.0",
 		"axios": "1.22.0",
-		"dotenv": "16.5.0",
 		"hono": "4.13.19",
 		"outdent": "0.8.0",
 		"zod": "4.6.7"

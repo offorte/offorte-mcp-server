@@ -1,22 +1,23 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
 import { UserError } from '../../utils/errors.js';
+import { idInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { proposalDetailsSchema } from '../../schemas/proposals.js';
 import { customFieldValuesSchema, tagsInputSchema } from '../../schemas/shared.js';
 
 // A closed list: status, directory_id and content are never sent from this tool
 const parameters = z.object({
-	proposal_id: z.number(),
+	proposal_id: idInput,
 	name: z.string().optional(),
-	account_user_id: z.number().optional().describe('The user who owns the proposal. See get_account_users'),
-	contact_id: z.number().optional().describe('A new contact resets the receivers to the defaults of that contact. A won proposal cannot change contact'),
-	contact_people: z.array(z.number()).optional().describe('Receivers: person ids of the organisation in contact_id. Each receiver needs an email address'),
+	account_user_id: idInput.optional().describe('The user who owns the proposal. See get_account_users'),
+	contact_id: idInput.optional().describe('A new contact resets the receivers to the defaults of that contact. A won proposal cannot change contact'),
+	contact_people: z.array(idInput).optional().describe('Receivers: person ids of the organisation in contact_id. Each receiver needs an email address'),
 	tags: tagsInputSchema.optional().describe('Replaces all tags. Strings create new tags, { id, name } objects assign existing tags. See get_tags'),
 	custom_fields: customFieldValuesSchema.optional(),
 	price_total: z.number().optional().describe('Manual total. It overrides the total from the price tables. A later price-table update clears it'),
-	design_template_id: z.number().optional(),
-	text_template_id: z.number().optional(),
+	design_template_id: idInput.optional(),
+	text_template_id: idInput.optional(),
 });
 
 export const updateProposalTool: Tool<typeof parameters> = {

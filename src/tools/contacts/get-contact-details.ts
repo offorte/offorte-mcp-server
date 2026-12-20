@@ -5,7 +5,7 @@ import { contactDetailsSchema } from '../../schemas/contacts.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
 
 const parameters = z.object({
-	contact_id: z.string(),
+	contact_id: z.string().regex(/^\d+$/),
 });
 
 export const getContactDetailsTool: Tool<typeof parameters> = {

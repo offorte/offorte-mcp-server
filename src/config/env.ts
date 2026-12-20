@@ -1,13 +1,27 @@
-import dotenv from 'dotenv';
 import { z } from 'zod';
 import type { OfforteCredentials } from '../utils/requests.js';
 
-dotenv.config();
-
 const unsetIfEmpty = <T extends z.ZodType>(schema: T) => z.preprocess((value) => (value === '' ? undefined : value), schema);
 
+const HTTP_API_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+
+// Every API request carries the API key, so plain HTTP is only for an API on this computer
+function isAllowedApiHost(value: string): boolean {
+	if (!URL.canParse(value)) {
+		return false;
+	}
+	const { protocol, hostname, username, password } = new URL(value);
+
+	return username === '' && password === '' && (protocol === 'https:' || (protocol === 'http:' && HTTP_API_HOSTS.includes(hostname)));
+}
+
 const EnvSchema = z.object({
-	OFFORTE_API_HOST: unsetIfEmpty(z.string().default('https://gateway.offorte.com/api/v2/')).describe('Offorte API host'),
+	OFFORTE_API_HOST: unsetIfEmpty(
+		z
+			.string()
+			.refine(isAllowedApiHost, 'Use an https: URL without a user name or password. http: is only allowed for localhost, 127.0.0.1, and [::1].')
+			.default('https://gateway.offorte.com/api/v2/'),
+	).describe('Offorte API host'),
 	OFFORTE_ACCOUNT_NAME: unsetIfEmpty(z.string().optional()).describe('Offorte Account Name'),
 	OFFORTE_API_KEY: unsetIfEmpty(z.string().optional()).describe('Offorte API key'),
 	TRANSPORT_TYPE: unsetIfEmpty(
