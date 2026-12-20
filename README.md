@@ -217,6 +217,19 @@ const handler = createMcpHandler(() => createServer({ apiHost: 'https://gateway.
 // Per request: handler.fetch(request, { authInfo: toAuthInfo({ accountName, apiKey }) })
 ```
 
+### Upgrading from 3.x <!-- omit in toc -->
+
+All modes:
+
+- The server no longer reads a `.env` file. Set the values as environment variables, for example in the `env` block of [Claude Desktop](#mcp-clients).
+- `OFFORTE_API_HOST` must be an `https:` URL without a user name or password. `http:` only works for `localhost`, `127.0.0.1`, and `[::1]`. The server does not start with another value.
+- Numeric ids in tool input must be whole numbers above zero. Where `0` means "none", the tool still accepts it. Another value gives an `Input validation error`.
+
+HTTP mode:
+
+- The server now has limits for batches, body size, input size, request time, and open connections. See [Running over HTTP](#running-over-http).
+- After `SIGTERM`, the server stops within 10 seconds. 3.x waited up to 30 seconds for running requests.
+
 ### Upgrading from 2.x <!-- omit in toc -->
 
 All modes:
