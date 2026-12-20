@@ -26,6 +26,6 @@ public
 .coverage
 test/results/
 
-# PRDs
-ai/prd/
+# Local notes and PRDs
+ai/
 docs/prd/
