@@ -1,5 +1,9 @@
+import { Agent } from 'node:http';
+import { type AddressInfo, connect } from 'node:net';
+import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SERVER_INSTRUCTIONS } from '../../src/core/server.js';
+import { startHttp } from '../../src/entries/http.js';
 import { CASES } from './cases.js';
 import {
 	ACCOUNT,
@@ -92,6 +96,102 @@ describe('HTTP, single-account mode', () => {
 
 		const notAllowed = await rawRequest(server, '/mcp', { method: 'GET' });
 		expect(notAllowed.headers['cache-control']).toBe('no-store');
+	});
+
+	it('answers 400 to a batch, and calls no API', async () => {
+		mock.reset();
+		const call = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_account_users', arguments: {} } };
+
+		for (const batch of [[call], [call, call], []]) {
+			const response = await rawRequest(server, '/mcp', { body: JSON.stringify(batch) });
+			expect(response.status).toBe(400);
+			expect(response.body).toContain('Batches are not supported');
+		}
+		expect(mock.requests).toEqual([]);
+	});
+
+	it.each([
+		['a Content-Length', {}],
+		['chunks', { 'Transfer-Encoding': 'chunked' }],
+	])('refuses a body above 1 MB sent with %s, and serves the next request of the same connection pool', async (_name, headers: Record<string, string>) => {
+		const agent = new Agent({ keepAlive: true, maxSockets: 1 });
+		const send = (body: string) => rawRequest(server, '/mcp', { headers, body, agent });
+
+		try {
+			expect((await send(INITIALIZE_BODY)).status).toBe(200);
+
+			for (const size of [1024 * 1024 + 1, 3 * 1024 * 1024]) {
+				const refused = await send(INITIALIZE_BODY.padEnd(size));
+				expect(refused.status).toBe(413);
+				expect(refused.body).toContain('larger than 1048576 bytes');
+				expect((await send(INITIALIZE_BODY)).status).toBe(200);
+			}
+		} finally {
+			agent.destroy();
+		}
+	});
+
+	it('answers a body that is not JSON with a parse error', async () => {
+		for (const body of ['{', '']) {
+			const response = await rawRequest(server, '/mcp', { body });
+			expect(response.status).toBe(400);
+			expect(response.body).toContain('-32700');
+		}
+	});
+
+	it('accepts a price table of 900 full rows, and refuses one above the element limit', async () => {
+		const client = await connectHttp(server);
+		const row = {
+			type: 'price',
+			content: '<p>Design and build of a page</p>',
+			quantity: 1,
+			price: 100,
+			vat_percentage: 21,
+			product_id: 30,
+			sku: 'A-1',
+			selectable: false,
+			user_quantity: false,
+			user_selected: false,
+			discount_type: false,
+			discount_value: '',
+			hide_price: false,
+			hide_quantity: false,
+			recurring_include_in_totals: false,
+			recurring_type: false,
+			unique_id: 'row',
+			id: 'copied from the details',
+			subtotal: 100,
+		};
+		const update = (rows: number) =>
+			callTool(client, mock, {
+				id: 'rows',
+				tool: 'update_proposal_pricetables',
+				kind: 'success',
+				args: { proposal_id: 100, pricetables: [{ id: 'pt1', rows: Array(rows).fill(row) }] },
+				answers: [{ body: {} }, { body: { id: 100, name: 'P', status: 'edit', price_total: '1', content: [] } }],
+			});
+
+		try {
+			const accepted = await update(900);
+			expect(accepted.result?.isError).toBe(false);
+			expect(accepted.requests).toHaveLength(2);
+
+			const refused = await update(1100);
+			expect(refused.result?.text[0]).toContain('more than the maximum of 20000 elements');
+			expect(refused.requests).toEqual([]);
+		} finally {
+			await client.close();
+		}
+	});
+
+	it('tells clients that the tool list does not change', async () => {
+		const client = await connectHttp(server);
+
+		try {
+			expect(client.getServerCapabilities()?.tools).toEqual({ listChanged: false });
+		} finally {
+			await client.close();
+		}
 	});
 
 	it('answers 405 to GET and DELETE on /mcp', async () => {
@@ -354,6 +454,61 @@ describe('HTTP start and shutdown', () => {
 			const health = await rawRequest(server, '/health', { method: 'GET', headers: { Host: 'other.example' } });
 			expect(health.status).toBe(200);
 		} finally {
+			await server.stop();
+		}
+	});
+
+	it('closes the connection and stops the API call when an answer takes too long', async () => {
+		const server = startHttp({
+			apiHost: mock.apiHost,
+			version: 'test',
+			host: 'localhost',
+			port: 0,
+			allowedHosts: undefined,
+			credentials: { accountName: ACCOUNT, apiKey: API_KEY },
+			answerTimeoutMs: 500,
+		});
+		await new Promise((resolve) => server.once('listening', resolve));
+		mock.reset();
+		mock.queue([{ body: [], delayMs: 5000 }]);
+
+		try {
+			const { port } = server.address() as AddressInfo;
+			const call = fetch(`http://localhost:${port}/mcp`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+				body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_account_users', arguments: {} } }),
+			}).then((response) => response.text());
+
+			await expect(call).rejects.toThrow();
+			await expect.poll(() => mock.aborted.length).toBe(1);
+		} finally {
+			server.close();
+		}
+	});
+
+	it('ends within 10 seconds of SIGTERM with an open connection and a running call', { timeout: 20_000 }, async () => {
+		const server = await startHttpServer({ OFFORTE_ACCOUNT_NAME: ACCOUNT, OFFORTE_API_KEY: API_KEY, OFFORTE_API_HOST: mock.apiHost });
+		const socket = connect(server.port, 'localhost');
+		socket.on('error', () => {});
+		let client: Client | undefined;
+
+		try {
+			client = await connectHttp(server);
+			socket.write('POST /mcp HTTP/1.1\r\nHost: localhost\r\nContent-Length: 10\r\n\r\n');
+			mock.reset();
+			mock.queue([{ body: [], delayMs: 15_000 }]);
+			void client.callTool({ name: 'get_account_users', arguments: {} }).catch(() => {});
+			await expect.poll(() => mock.requests.length).toBe(1);
+
+			const sentAt = Date.now();
+			server.signal('SIGTERM');
+
+			expect(await server.exited).toBe(0);
+			expect(Date.now() - sentAt).toBeLessThan(10_000);
+		} finally {
+			socket.destroy();
+			await client?.close();
 			await server.stop();
 		}
 	});

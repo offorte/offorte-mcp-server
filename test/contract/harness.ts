@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
-import { type IncomingHttpHeaders, request as httpRequest } from 'node:http';
+import { type Agent, type IncomingHttpHeaders, request as httpRequest } from 'node:http';
 import { type AddressInfo, createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -43,10 +43,7 @@ export async function connectHandler(handler: ReturnType<typeof libraryHandler>,
 	return client;
 }
 
-/**
- * An empty working folder for a spawned server. The server loads `.env` from its working folder,
- * so a server started in the repository could pick up real credentials.
- */
+/** An empty working folder for a spawned server, so no local file can change a test */
 export const emptyWorkdir = () => mkdtempSync(join(tmpdir(), 'offorte-mcp-test-'));
 
 export interface ToolOutcome {
@@ -236,7 +233,7 @@ export const INITIALIZE_BODY = JSON.stringify({
 export function rawRequest(
 	server: HttpServer,
 	path: string,
-	{ method = 'POST', headers = {}, body }: { method?: string; headers?: Record<string, string>; body?: string } = {},
+	{ method = 'POST', headers = {}, body, agent }: { method?: string; headers?: Record<string, string>; body?: string; agent?: Agent } = {},
 ) {
 	return new Promise<RawResponse>((resolve, reject) => {
 		const req = httpRequest(
@@ -245,6 +242,7 @@ export function rawRequest(
 				port: server.port,
 				path,
 				method,
+				agent,
 				headers: {
 					Host: `localhost:${server.port}`,
 					...(body === undefined ? {} : { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }),

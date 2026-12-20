@@ -55,6 +55,9 @@ More tools might be added in the future, based on reallife results & user feedba
     - Still on an older key? Pin the last version before the gateway (`npx -y @offorte/mcp-server@0`) until you have a V2 key.
 - PNPM for development
 - `TRANSPORT_TYPE` (optional): `stdio` (default) or `httpStream`. See [Running over HTTP](#running-over-http).
+- `OFFORTE_API_HOST` (optional): another API address. It must be an `https:` URL without a user name or password. `http:` is only allowed for `localhost`, `127.0.0.1`, and `[::1]`. The server does not start with another value.
+
+The server reads its settings only from environment variables. It does not read a `.env` file. Set the values in your AI app, for example in the `env` block of [Claude Desktop](#mcp-clients).
 
 ## Available Tools
 
@@ -119,6 +122,8 @@ More tools might be added in the future, based on reallife results & user feedba
 
 Every tool declares a `title` and the hints `readOnlyHint`, `destructiveHint`, and `openWorldHint`. Hints help the AI app decide when to ask you first. They do not guarantee that it asks.
 A successful call returns the data as `structuredContent` and the same data as JSON text. A list is in `structuredContent.result`, and a message is in `structuredContent.message`. A search tool adds `structuredContent.full_page: true` when the page is full, so the next page can have more results. Tools with a stable result shape also declare an `outputSchema`.
+A numeric id in the tool input is a whole number above zero. `copy_proposal` also accepts `directory_id: 0` for no directory, and `create_proposal` accepts `automations_set_id: 0` for no automation set.
+Some ids are text. `get_contact_details` takes `contact_id` as text with only digits. In `update_proposal_pricetables`, the `id` of a table and the `unique_id` of a row are text. The `product_id` of a copied row can also be digits as text, `null`, or an empty string.
 A request path holds each id as one path segment. An id with `/`, `\`, or a `.` or `..` segment, also percent-encoded, gets an error before any API call.
 
 ## MCP Clients
@@ -182,7 +187,15 @@ The endpoint serves clients on protocol revisions `2026-07-28` and `2025-11-25`.
 The server answers browser pages from `localhost` only. On a `localhost` address, and in single-account mode on any address, a request to `/mcp` from any other page gets `403`.
 The server speaks plain HTTP. When clients connect over a network, put a TLS proxy in front, and set `ALLOWED_HOSTS` to the host names that the proxy sends in the `Host` header.
 `GET /health` answers `200` while the process runs. `GET /ready` answers `503` from the start of a shutdown.
-On `SIGTERM`, the server keeps serving for 5 seconds, then stops taking connections and waits at most 30 seconds for running requests. Give the container a stop grace period of at least 40 seconds.
+On `SIGTERM`, the server keeps serving for 5 seconds, then stops taking connections and waits at most 4 seconds for running requests. A request that still runs then is cut. Give the container a stop grace period of at least 10 seconds.
+Offorte can save a change or send a proposal before the request is cut, and the caller then misses the result. Check the proposal in Offorte before you repeat an interrupted write or send.
+The server has these limits:
+
+- One JSON-RPC message per request. A batch (a JSON array) gets `400`.
+- A request body of at most 1 MB. A larger body gets `413`. The connection can close before a slow upload of such a body ends.
+- At most 20,000 array elements and object members, added up, in the arguments of one tool call. That is about 1,000 price table rows with every field set.
+- At most 120 seconds per request. Then the server closes the connection.
+- At most 100 open connections. The server closes a new connection above that.
 
 ### Credentials <!-- omit in toc -->
 
@@ -227,7 +240,7 @@ HTTP mode:
 ## Development
 
 To get started, clone the repository and install the dependencies.
-Make sure you have an .env file and it includes the proper values.
+Put your values in a `.env` file in the project folder. See `.env-example` for the names. Only `pnpm dev` and `pnpm inspect` read this file.
 
 ```bash
 git clone https://github.com/offorte/offorte-mcp-server.git

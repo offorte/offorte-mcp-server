@@ -1,16 +1,18 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
+import { idInput, idOrZeroInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { createProposalSchema } from '../../schemas/proposals.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
 
 const parameters = z.object({
-	proposal_id: z.number(),
+	proposal_id: idInput,
 	name: z.string(),
-	contact_id: z.number(),
-	contact_people: z.array(z.number()).optional(),
-	directory_id: z.number().optional(),
-	account_user_id: z.number().optional(),
+	contact_id: idInput,
+	contact_people: z.array(idInput).optional(),
+	// 0 means no directory
+	directory_id: idOrZeroInput.optional(),
+	account_user_id: idInput.optional(),
 });
 
 export const copyProposalTool: Tool<typeof parameters> = {

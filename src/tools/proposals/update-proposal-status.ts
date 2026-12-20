@@ -1,12 +1,13 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
 import { throwApiInvalidResponseError, UserError } from '../../utils/errors.js';
+import { idInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { proposalDetailsSchema } from '../../schemas/proposals.js';
 import { proposalStatus } from '../../schemas/shared.js';
 
 const parameters = z.object({
-	proposal_id: z.number(),
+	proposal_id: idInput,
 	status: proposalStatus,
 });
 

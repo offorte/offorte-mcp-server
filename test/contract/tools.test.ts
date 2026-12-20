@@ -210,6 +210,62 @@ describe('starter guard over stdio', () => {
 	});
 });
 
+describe('ids in tool input', () => {
+	let mock: MockApi;
+	let client: Client;
+
+	beforeAll(async () => {
+		mock = await startMockApi();
+		client = await connectStdio(mock);
+		await callTool(client, mock, CASES[0]);
+	});
+
+	afterAll(async () => {
+		await client?.close();
+		await mock?.close();
+	});
+
+	const refused = (tool: string, args: Record<string, unknown>) => callTool(client, mock, { id: 'id', tool, kind: 'invalid-input', args });
+
+	it.each([
+		['update_proposal', { name: 'New name' }],
+		['delete_proposal', {}],
+		['send_proposal', {}],
+	])('%s refuses a proposal_id that is not a whole number above zero, and calls no API', async (tool, args) => {
+		for (const proposalId of [55.6, 0, -1, '55']) {
+			const outcome = await refused(tool, { ...args, proposal_id: proposalId });
+
+			expect(outcome.result?.text[0], String(proposalId)).toMatch(/^Input validation error/);
+			expect(outcome.requests).toEqual([]);
+		}
+	});
+
+	it.each([
+		['update_proposal', { proposal_id: 100, contact_people: [1.5] }],
+		['update_proposal', { proposal_id: 100, tags: [{ id: 0, name: 'vip' }] }],
+		['create_contact', { type: 'person', name: 'Bo', tags: [{ id: 0, name: 'vip' }] }],
+		['update_proposal_pricetables', { proposal_id: 100, pricetables: [{ id: 'pt1', rows: [{ type: 'price', content: 'Hour', product_id: 1.5 }] }] }],
+		['get_contact_details', { contact_id: '10x' }],
+		['create_proposal', { ...CASES.find(({ id }) => id === 'create_proposal')!.args, directory_id: 0 }],
+	])('%s refuses a wrong id in %j, and calls no API', async (tool, args) => {
+		const outcome = await refused(tool, args);
+
+		expect(outcome.result?.text[0]).toMatch(/^Input validation error/);
+		expect(outcome.requests).toEqual([]);
+	});
+
+	it.each([
+		['create_proposal', { automations_set_id: 0 }],
+		['copy_proposal', { directory_id: 0 }],
+	])('%s accepts 0 for none in %j', async (id, none) => {
+		const testCase = CASES.find((candidate) => candidate.id === id)!;
+		const outcome = await callTool(client, mock, { ...testCase, args: { ...testCase.args, ...none } });
+
+		expect(outcome.result?.isError).toBe(false);
+		expect(outcome.requests[0].body).toMatchObject(none);
+	});
+});
+
 describe('full page of a search tool', () => {
 	it.each(['search_proposals', 'search_contact_people', 'search_contact_organisations'])('%s marks a page of 50, and keeps the text', async (tool) => {
 		const mock = await startMockApi();

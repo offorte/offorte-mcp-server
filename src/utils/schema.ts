@@ -1,6 +1,11 @@
 import { z } from 'zod';
 
 export const emptyObject = z.object({});
+
+// Every id in tool input. Result schemas keep z.number(), so an unexpected id from the API does not fail a read.
+export const idInput = z.int().positive();
+// Only for an id where the API reads 0 as "none"
+export const idOrZeroInput = z.int().nonnegative();
 export const optionalId = z.union([z.number(), z.null()]).optional();
 export const stringOrNumber = z.union([z.number(), z.string()]);
 

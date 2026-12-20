@@ -53,7 +53,8 @@
 				"type": "object",
 				"properties": {
 					"contact_id": {
-						"type": "string"
+						"type": "string",
+						"pattern": "^\\d+$"
 					}
 				},
 				"required": [
@@ -105,7 +106,9 @@
 				"type": "object",
 				"properties": {
 					"proposal_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
@@ -172,8 +175,10 @@
 				"type": "object",
 				"properties": {
 					"directory_id": {
-						"type": "number",
-						"description": "See get_product_directories"
+						"type": "integer",
+						"description": "See get_product_directories",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
@@ -427,7 +432,9 @@
 							"type": "object",
 							"properties": {
 								"id": {
-									"type": "number"
+									"type": "integer",
+									"exclusiveMinimum": 0,
+									"maximum": 9007199254740991
 								},
 								"name": {
 									"type": "string"
@@ -475,8 +482,10 @@
 				"type": "object",
 				"properties": {
 					"contact_id": {
-						"type": "number",
-						"description": "The organisation that the person joins"
+						"type": "integer",
+						"description": "The organisation that the person joins",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"name": {
 						"type": "string",
@@ -541,7 +550,9 @@
 									"type": "object",
 									"properties": {
 										"id": {
-											"type": "number"
+											"type": "integer",
+											"exclusiveMinimum": 0,
+											"maximum": 9007199254740991
 										},
 										"name": {
 											"type": "string"
@@ -590,8 +601,10 @@
 				"type": "object",
 				"properties": {
 					"directory_id": {
-						"type": "number",
-						"description": "See get_product_directories"
+						"type": "integer",
+						"description": "See get_product_directories",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"name": {
 						"type": "string"
@@ -600,8 +613,10 @@
 						"type": "number"
 					},
 					"vat_id": {
-						"type": "number",
-						"description": "See get_vat_groups"
+						"type": "integer",
+						"description": "See get_vat_groups",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"sku": {
 						"type": "string"
@@ -689,28 +704,40 @@
 				"type": "object",
 				"properties": {
 					"account_user_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"contact_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"contact_people": {
 						"type": "array",
 						"items": {
-							"type": "number"
+							"type": "integer",
+							"exclusiveMinimum": 0,
+							"maximum": 9007199254740991
 						}
 					},
 					"design_template_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"name": {
 						"type": "string"
 					},
 					"proposal_template_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"text_template_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"custom_fields": {
 						"type": "array",
@@ -732,12 +759,16 @@
 						}
 					},
 					"automations_set_id": {
-						"type": "number",
-						"description": "See get_automation_sets"
+						"type": "integer",
+						"description": "See get_automation_sets",
+						"minimum": 0,
+						"maximum": 9007199254740991
 					},
 					"directory_id": {
-						"type": "number",
-						"description": "A proposal directory of status edit. See get_proposal_directories"
+						"type": "integer",
+						"description": "A proposal directory of status edit. See get_proposal_directories",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"tags": {
 						"type": "array",
@@ -750,7 +781,9 @@
 									"type": "object",
 									"properties": {
 										"id": {
-											"type": "number"
+											"type": "integer",
+											"exclusiveMinimum": 0,
+											"maximum": 9007199254740991
 										},
 										"name": {
 											"type": "string"
@@ -793,25 +826,35 @@
 				"type": "object",
 				"properties": {
 					"proposal_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"name": {
 						"type": "string"
 					},
 					"contact_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"contact_people": {
 						"type": "array",
 						"items": {
-							"type": "number"
+							"type": "integer",
+							"exclusiveMinimum": 0,
+							"maximum": 9007199254740991
 						}
 					},
 					"directory_id": {
-						"type": "number"
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 9007199254740991
 					},
 					"account_user_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
@@ -837,10 +880,14 @@
 				"type": "object",
 				"properties": {
 					"proposal_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"send_message_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"send_method": {
 						"type": "string",
@@ -882,7 +929,9 @@
 				"type": "object",
 				"properties": {
 					"contact_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"name": {
 						"type": "string",
@@ -956,7 +1005,9 @@
 									"type": "object",
 									"properties": {
 										"id": {
-											"type": "number"
+											"type": "integer",
+											"exclusiveMinimum": 0,
+											"maximum": 9007199254740991
 										},
 										"name": {
 											"type": "string"
@@ -1004,11 +1055,15 @@
 				"type": "object",
 				"properties": {
 					"contact_id": {
-						"type": "number",
-						"description": "The organisation of the person"
+						"type": "integer",
+						"description": "The organisation of the person",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"person_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"name": {
 						"type": "string",
@@ -1073,7 +1128,9 @@
 									"type": "object",
 									"properties": {
 										"id": {
-											"type": "number"
+											"type": "integer",
+											"exclusiveMinimum": 0,
+											"maximum": 9007199254740991
 										},
 										"name": {
 											"type": "string"
@@ -1122,7 +1179,9 @@
 				"type": "object",
 				"properties": {
 					"product_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"name": {
 						"type": "string"
@@ -1131,8 +1190,10 @@
 						"type": "number"
 					},
 					"vat_id": {
-						"type": "number",
-						"description": "See get_vat_groups"
+						"type": "integer",
+						"description": "See get_vat_groups",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"sku": {
 						"type": "string",
@@ -1173,8 +1234,10 @@
 						]
 					},
 					"directory_id": {
-						"type": "number",
-						"description": "Moves the product to this directory. See get_product_directories"
+						"type": "integer",
+						"description": "Moves the product to this directory. See get_product_directories",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
@@ -1205,7 +1268,9 @@
 				"type": "object",
 				"properties": {
 					"directory_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"name": {
 						"type": "string"
@@ -1233,23 +1298,31 @@
 				"type": "object",
 				"properties": {
 					"proposal_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"name": {
 						"type": "string"
 					},
 					"account_user_id": {
-						"type": "number",
-						"description": "The user who owns the proposal. See get_account_users"
+						"type": "integer",
+						"description": "The user who owns the proposal. See get_account_users",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"contact_id": {
-						"type": "number",
-						"description": "A new contact resets the receivers to the defaults of that contact. A won proposal cannot change contact"
+						"type": "integer",
+						"description": "A new contact resets the receivers to the defaults of that contact. A won proposal cannot change contact",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"contact_people": {
 						"type": "array",
 						"items": {
-							"type": "number"
+							"type": "integer",
+							"exclusiveMinimum": 0,
+							"maximum": 9007199254740991
 						},
 						"description": "Receivers: person ids of the organisation in contact_id. Each receiver needs an email address"
 					},
@@ -1264,7 +1337,9 @@
 									"type": "object",
 									"properties": {
 										"id": {
-											"type": "number"
+											"type": "integer",
+											"exclusiveMinimum": 0,
+											"maximum": 9007199254740991
 										},
 										"name": {
 											"type": "string"
@@ -1304,10 +1379,14 @@
 						"description": "Manual total. It overrides the total from the price tables. A later price-table update clears it"
 					},
 					"design_template_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"text_template_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
@@ -1331,7 +1410,9 @@
 				"type": "object",
 				"properties": {
 					"proposal_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"pricetables": {
 						"type": "array",
@@ -1411,7 +1492,21 @@
 											"product_id": {
 												"anyOf": [
 													{
-														"$ref": "#/properties/pricetables/items/properties/rows/items/properties/discount_value/anyOf/0"
+														"anyOf": [
+															{
+																"type": "integer",
+																"exclusiveMinimum": 0,
+																"maximum": 9007199254740991
+															},
+															{
+																"type": "string",
+																"const": ""
+															},
+															{
+																"type": "string",
+																"pattern": "^\\d+$"
+															}
+														]
 													},
 													{
 														"type": "null"
@@ -1536,7 +1631,9 @@
 				"type": "object",
 				"properties": {
 					"proposal_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					},
 					"status": {
 						"type": "string",
@@ -1571,7 +1668,9 @@
 				"type": "object",
 				"properties": {
 					"proposal_id": {
-						"type": "number"
+						"type": "integer",
+						"exclusiveMinimum": 0,
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [

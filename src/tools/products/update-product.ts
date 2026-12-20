@@ -1,20 +1,20 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
-import { messageOutput } from '../../utils/schema.js';
+import { idInput, messageOutput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { productRecurring, productSelectable } from '../../schemas/products.js';
 
 // The API replaces the full product: a missing sku, descr_short, selectable or recurring is cleared. So every field is required.
 const parameters = z.object({
-	product_id: z.number(),
+	product_id: idInput,
 	name: z.string(),
 	price: z.number(),
-	vat_id: z.number().describe('See get_vat_groups'),
+	vat_id: idInput.describe('See get_vat_groups'),
 	sku: z.string().describe('Send the current value to keep it'),
 	descr_short: z.string().describe('Short description. Send the current value to keep it'),
 	selectable: productSelectable,
 	recurring: productRecurring,
-	directory_id: z.number().optional().describe('Moves the product to this directory. See get_product_directories'),
+	directory_id: idInput.optional().describe('Moves the product to this directory. See get_product_directories'),
 });
 
 export const updateProductTool: Tool<typeof parameters> = {

@@ -2,11 +2,12 @@ import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
 import { sendProposalSchema } from '../../schemas/proposals.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
+import { idInput } from '../../utils/schema.js';
 import { z } from 'zod';
 
 const parameters = z.object({
-	proposal_id: z.number(),
-	send_message_id: z.number().optional(),
+	proposal_id: idInput,
+	send_message_id: idInput.optional(),
 	// Advertise the API default, but do not send it: Zod 4 would apply .default() inside .optional() and add send_method to the request
 	send_method: z.enum(['offorte', 'self']).optional().meta({ default: 'offorte' }),
 	send_message: z.string().optional(),

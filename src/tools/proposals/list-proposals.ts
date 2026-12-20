@@ -1,5 +1,6 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
+import { idInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { proposalsListSchema } from '../../schemas/proposals.js';
 import { proposalStatus } from '../../schemas/shared.js';
@@ -7,7 +8,7 @@ import { throwApiInvalidResponseError } from '../../utils/errors.js';
 
 const parameters = z.object({
 	status: proposalStatus,
-	directory_id: z.number().int().positive().optional().describe('Only list this directory. See get_proposal_directories'),
+	directory_id: idInput.optional().describe('Only list this directory. See get_proposal_directories'),
 	sort: z
 		.enum(['name', 'date_created', 'date_modified', 'date_openclient'])
 		.optional()

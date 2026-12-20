@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { optionalId } from '../utils/schema.js';
-import { tagsSchema } from './settings.js';
+import { idInput, optionalId } from '../utils/schema.js';
+import { tagSchema, tagsSchema } from './settings.js';
 import { proposalsListSchema } from './proposals.js';
 import { contactType, tagsInputSchema } from './shared.js';
 
@@ -130,7 +130,7 @@ export const contactCreateSchema = z
 		instagram: z.string().optional(),
 		coc_number: z.string().optional(),
 		vat_number: z.string().optional(),
-		tags: tagsSchema.optional(),
+		tags: z.array(tagSchema.extend({ id: idInput })).optional(),
 		firstname: z.string().optional(),
 		lastname: z.string().optional(),
 		salutation: z.string().optional(),

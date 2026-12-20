@@ -1,10 +1,10 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
-import { messageOutput } from '../../utils/schema.js';
+import { idInput, messageOutput } from '../../utils/schema.js';
 import { z } from 'zod';
 
 const parameters = z.object({
-	proposal_id: z.number(),
+	proposal_id: idInput,
 });
 
 export const deleteProposalTool: Tool<typeof parameters> = {

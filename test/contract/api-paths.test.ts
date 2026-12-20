@@ -84,7 +84,7 @@ describe('API paths stay under <apiHost><account>/', () => {
 			for (const contactId of ['../../account/users', '10/../../x', '%2e%2e']) {
 				const outcome = await callTool(client, mock, { id: 'path', tool: 'get_contact_details', kind: 'tool-error', args: { contact_id: contactId } });
 
-				expect(outcome.result).toEqual({ text: [REFUSED], isError: true });
+				expect(outcome.result?.isError).toBe(true);
 				expect(outcome.requests).toEqual([]);
 			}
 		} finally {

@@ -34,7 +34,6 @@ export default tseslint.config(
 						{ name: '@modelcontextprotocol/hono', message: CORE_BOUNDARY },
 						{ name: '@hono/node-server', message: CORE_BOUNDARY },
 						{ name: 'hono', message: CORE_BOUNDARY },
-						{ name: 'dotenv', message: CORE_BOUNDARY },
 						{ name: 'node:process', importNames: ['env'], message: CORE_BOUNDARY },
 						{ name: 'process', importNames: ['env'], message: CORE_BOUNDARY },
 					],

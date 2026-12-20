@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { falseOrString, optionalId, stringOrNumber } from '../utils/schema.js';
+import { falseOrString, idInput, optionalId, stringOrNumber } from '../utils/schema.js';
 import { contactType, proposalStatus } from './shared.js';
 
 export const proposalListSchema = z
@@ -51,6 +51,9 @@ const numberOrText = z.union([
 		.transform(Number),
 ]);
 
+// Proposal details returns no id as null, and an unset one can be "". Both mean that the row has no catalog product.
+const rowProductId = z.union([idInput, z.literal(''), z.string().regex(/^\d+$/).transform(Number).pipe(idInput)]).nullable();
+
 // Proposal details casts every id and *_id value: "" becomes null and numeric text becomes a number, for example "2024" becomes 2024.
 // Turn it back into the text that the Editor stored.
 const uniqueIdText = stringOrNumber.nullable().transform((id) => (id === null ? '' : String(id)));
@@ -62,7 +65,7 @@ export const proposalContentRowSchema = z.object({
 	hide_price: z.boolean().nullable().optional(),
 	hide_quantity: z.boolean().nullable().optional(),
 	price: z.number().nullable().optional(),
-	product_id: numberOrText.nullable().optional(),
+	product_id: rowProductId.optional(),
 	quantity: z.number().nullable().optional(),
 	recurring_include_in_totals: z.boolean().nullable().optional(),
 	recurring_type: falseOrString.nullable().optional(),

@@ -1,11 +1,12 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
+import { idInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { personSchema, personWriteSchema } from '../../schemas/contacts.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
 
 const parameters = z
-	.object({ contact_id: z.number().describe('The organisation that the person joins') })
+	.object({ contact_id: idInput.describe('The organisation that the person joins') })
 	.extend(personWriteSchema.shape)
 	.extend({ name: z.string().describe('Full name of the person') });
 

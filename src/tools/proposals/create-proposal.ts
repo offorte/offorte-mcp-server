@@ -1,21 +1,23 @@
 import type { Tool } from '../../core/tool.js';
+import { idInput, idOrZeroInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { createProposalSchema } from '../../schemas/proposals.js';
 import { customFieldValuesSchema, tagsInputSchema } from '../../schemas/shared.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
 
 const parameters = z.object({
-	account_user_id: z.number().optional(),
-	contact_id: z.number(),
-	contact_people: z.array(z.number()),
-	design_template_id: z.number(),
+	account_user_id: idInput.optional(),
+	contact_id: idInput,
+	contact_people: z.array(idInput),
+	design_template_id: idInput,
 	name: z.string(),
-	proposal_template_id: z.number(),
-	text_template_id: z.number(),
+	proposal_template_id: idInput,
+	text_template_id: idInput,
 	custom_fields: customFieldValuesSchema.optional(),
-	automations_set_id: z.number().optional().describe('See get_automation_sets'),
+	// 0 means no automation set
+	automations_set_id: idOrZeroInput.optional().describe('See get_automation_sets'),
 	// content: proposalContentSchema.optional(),
-	directory_id: z.number().optional().describe('A proposal directory of status edit. See get_proposal_directories'),
+	directory_id: idInput.optional().describe('A proposal directory of status edit. See get_proposal_directories'),
 	tags: tagsInputSchema.optional().describe('Strings create new tags, { id, name } objects assign existing tags. See get_tags'),
 });
 
