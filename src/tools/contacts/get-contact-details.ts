@@ -3,9 +3,10 @@ import { apiPath } from '../../utils/requests.js';
 import { z } from 'zod';
 import { contactDetailsSchema } from '../../schemas/contacts.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
+import { shortTextInput } from '../../utils/schema.js';
 
 const parameters = z.object({
-	contact_id: z.string().regex(/^\d+$/),
+	contact_id: shortTextInput.regex(/^\d+$/),
 });
 
 export const getContactDetailsTool: Tool<typeof parameters> = {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { OfforteCredentials } from '../utils/requests.js';
+import { ACCOUNT_NAME, type OfforteCredentials } from '../utils/requests.js';
 
 const unsetIfEmpty = <T extends z.ZodType>(schema: T) => z.preprocess((value) => (value === '' ? undefined : value), schema);
 
@@ -22,7 +22,7 @@ const EnvSchema = z.object({
 			.refine(isAllowedApiHost, 'Use an https: URL without a user name or password. http: is only allowed for localhost, 127.0.0.1, and [::1].')
 			.default('https://gateway.offorte.com/api/v2/'),
 	).describe('Offorte API host'),
-	OFFORTE_ACCOUNT_NAME: unsetIfEmpty(z.string().optional()).describe('Offorte Account Name'),
+	OFFORTE_ACCOUNT_NAME: unsetIfEmpty(z.string().regex(ACCOUNT_NAME, 'Use only letters, digits, and hyphens.').optional()).describe('Offorte Account Name'),
 	OFFORTE_API_KEY: unsetIfEmpty(z.string().optional()).describe('Offorte API key'),
 	TRANSPORT_TYPE: unsetIfEmpty(
 		z
@@ -47,7 +47,7 @@ const EnvSchema = z.object({
 				.map((host) => host.trim())
 				.filter(Boolean),
 		)
-		.describe('Comma-separated host names that the Host header on /mcp may carry'),
+		.describe('Comma-separated host names that the Host header on /mcp may carry. On a localhost address, they are added to the localhost names'),
 });
 
 function fail(...messages: unknown[]): never {

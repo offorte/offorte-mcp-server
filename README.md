@@ -18,6 +18,8 @@ Built for automation workflows, the [MCP](https://modelcontextprotocol.io/) make
 - [Available Tools](#available-tools)
 - [MCP Clients](#mcp-clients)
 - [Running over HTTP](#running-over-http)
+- [Privacy](#privacy)
+- [Security](#security)
 - [Development](#development)
 
 ## About Offorte
@@ -52,9 +54,10 @@ More tools might be added in the future, based on reallife results & user feedba
 - Offorte API Key (see [Authentication Section](https://www.offorte.com/api-docs/authentication#api-keys) of the Offorte API Docs)
     - The server calls the Offorte API gateway at `https://gateway.offorte.com/api/v2/` and sends the key as `Authorization: Bearer <key>`.
     - The gateway needs a V2 API key (it starts with `ofk_`). An account administrator creates it on the Integrations and API settings page in Offorte. Older API keys do not work on the gateway.
-    - Still on an older key? Pin the last version before the gateway (`npx -y @offorte/mcp-server@0`) until you have a V2 key.
+    - Still on an older key? Pin the last version before the gateway (`npx -y @offorte/mcp-server@1`) until you have a V2 key.
 - PNPM for development
 - `TRANSPORT_TYPE` (optional): `stdio` (default) or `httpStream`. See [Running over HTTP](#running-over-http).
+- `OFFORTE_ACCOUNT_NAME`: the name in the address of your account, `https://<account name>.offorte.com`. It has only letters, digits, and hyphens. The server does not start with another value.
 - `OFFORTE_API_HOST` (optional): another API address. It must be an `https:` URL without a user name or password. `http:` is only allowed for `localhost`, `127.0.0.1`, and `[::1]`. The server does not start with another value.
 
 The server reads its settings only from environment variables. It does not read a `.env` file. Set the values in your AI app, for example in the `env` block of [Claude Desktop](#mcp-clients).
@@ -124,6 +127,9 @@ Every tool declares a `title` and the hints `readOnlyHint`, `destructiveHint`, a
 A successful call returns the data as `structuredContent` and the same data as JSON text. A list is in `structuredContent.result`, and a message is in `structuredContent.message`. A search tool adds `structuredContent.full_page: true` when the page is full, so the next page can have more results. Tools with a stable result shape also declare an `outputSchema`.
 A numeric id in the tool input is a whole number above zero. `copy_proposal` also accepts `directory_id: 0` for no directory, and `create_proposal` accepts `automations_set_id: 0` for no automation set.
 Some ids are text. `get_contact_details` takes `contact_id` as text with only digits. In `update_proposal_pricetables`, the `id` of a table and the `unique_id` of a row are text. The `product_id` of a copied row can also be digits as text, `null`, or an empty string.
+An input text has at most 255 characters for a name or another short field, and at most 20,000 for a long text, such as a message, a custom field value, or the content of a price row.
+The server follows no redirect of the Offorte API. It stops on an answer above 10 MB, and does not send a request above 5 MB.
+When `send_proposal`, `create_proposal`, or `copy_proposal` gets an unexpected answer, the error says that the change may have been saved. Check the proposal in Offorte before you try again.
 A request path holds each id as one path segment. An id with `/`, `\`, or a `.` or `..` segment, also percent-encoded, gets an error before any API call.
 
 ## MCP Clients
@@ -137,14 +143,14 @@ Find your `claude_desktop_config.json` at `Claude > Settings > Developer > Edit 
 
 #### NPX <!-- omit in toc -->
 
-Running it straight from the npm registry.
+Running it straight from the npm registry. The example names one exact version, so an update only happens when you change the number.
 
 ```json
 {
 	"mcpServers": {
 		"offorte-proposals": {
 			"command": "npx",
-			"args": ["-y", "@offorte/mcp-server"],
+			"args": ["-y", "@offorte/mcp-server@4.0.0"],
 			"env": {
 				"OFFORTE_ACCOUNT_NAME": "<YOUR_ACCOUNT_NAME>",
 				"OFFORTE_API_KEY": "<YOUR_TOKEN>"
@@ -178,13 +184,20 @@ Dependencies should have been installed & the project is build before you use th
 Set `TRANSPORT_TYPE=httpStream` to serve MCP over Streamable HTTP at `/mcp`.
 The endpoint serves clients on protocol revisions `2026-07-28` and `2025-11-25`. It keeps no sessions, so a load balancer can send any request to any instance.
 
-| Variable        | Default     | Info                                                                                     |
-| --------------- | ----------- | ---------------------------------------------------------------------------------------- |
-| `HOST`          | `localhost` | The listen address. Use `0.0.0.0` in a container                                         |
-| `PORT`          | `3000`      | The listen port                                                                          |
-| `ALLOWED_HOSTS` | none        | Comma-separated host names. When set, a request to `/mcp` with another `Host` gets `403` |
+```bash
+TRANSPORT_TYPE=httpStream HOST=127.0.0.1 PORT=3000 npx -y @offorte/mcp-server@4.0.0
+```
+
+Set the credentials too, as described below, and connect your client to `http://127.0.0.1:3000/mcp`. The name `localhost` can mean the IPv4 or the IPv6 address of your computer, so `127.0.0.1` on both sides always matches.
+
+| Variable        | Default     | Info                                                                              |
+| --------------- | ----------- | --------------------------------------------------------------------------------- |
+| `HOST`          | `localhost` | The listen address. Use `0.0.0.0` in a container                                  |
+| `PORT`          | `3000`      | The listen port                                                                   |
+| `ALLOWED_HOSTS` | none        | Comma-separated host names that a request to `/mcp` can have in its `Host` header |
 
 The server answers browser pages from `localhost` only. On a `localhost` address, and in single-account mode on any address, a request to `/mcp` from any other page gets `403`.
+On a `localhost` address, a request to `/mcp` must have `localhost`, `127.0.0.1`, `[::1]`, or a name from `ALLOWED_HOSTS` in its `Host` header. On another address, the server checks `Host` only when `ALLOWED_HOSTS` is set. A request with another `Host` gets `403`.
 The server speaks plain HTTP. When clients connect over a network, put a TLS proxy in front, and set `ALLOWED_HOSTS` to the host names that the proxy sends in the `Host` header.
 `GET /health` answers `200` while the process runs. `GET /ready` answers `503` from the start of a shutdown.
 On `SIGTERM`, the server keeps serving for 5 seconds, then stops taking connections and waits at most 4 seconds for running requests. A request that still runs then is cut. Give the container a stop grace period of at least 10 seconds.
@@ -194,19 +207,20 @@ The server has these limits:
 - One JSON-RPC message per request. A batch (a JSON array) gets `400`.
 - A request body of at most 1 MB. A larger body gets `413`. The connection can close before a slow upload of such a body ends.
 - At most 20,000 array elements and object members, added up, in the arguments of one tool call. That is about 1,000 price table rows with every field set.
+- At most 10 seconds to receive the headers of a request, and 60 seconds to receive the full request.
 - At most 120 seconds per request. Then the server closes the connection.
 - At most 100 open connections. The server closes a new connection above that.
 
 ### Credentials <!-- omit in toc -->
 
-- **One account:** set `OFFORTE_ACCOUNT_NAME` and `OFFORTE_API_KEY`. Every request uses this account. Anyone who can reach the port acts as this account, so do not expose the port. A request with an `X-Offorte-Account` header gets `400`.
+- **One account:** set `OFFORTE_ACCOUNT_NAME` and `OFFORTE_API_KEY`. Every request uses this account. Anyone who can reach the port acts as this account, so do not expose the port. A request with an `X-Offorte-Account` or `Authorization` header gets `400`.
 - **Credentials per request:** set neither variable. Every request to `/mcp` must send `Authorization: Bearer ofk_<key>` and `X-Offorte-Account: <account name>`. A request without both gets `401`. The server uses the key only for that request and keeps no data between requests.
 
 ### Library <!-- omit in toc -->
 
 `@offorte/mcp-server/dist/library.js` exports `createServer`, `createMcpHandler`, the tools (`TOOLS`), `UserError`, and their types. Importing it starts no server and reads no environment.
 Take `createMcpHandler` from this entry, not from your own `@modelcontextprotocol/server` import. A handler from another copy of the SDK does not recognize the server, and a request on protocol revision `2026-07-28` then gets `500`.
-Without `credentials`, each tool call reads the API token and account name from the `authInfo` of its own request. Build that value with `toAuthInfo({ accountName, apiKey })`.
+Without `credentials`, each tool call reads the API token and account name from the `authInfo` of its own request. Build that value with `toAuthInfo({ accountName, apiKey })`. It throws a `UserError` when the account name has other characters than letters, digits, and hyphens.
 `tools` sets the tools that the server registers. The default is all tools. A tool that throws a `UserError` shows its message as it is, and its `extras` as `structuredContent`. For a tool with an `output` schema, `extras` can hold only `method`, `url`, `status`, `statusText`, `data`, `code`, and `errors`.
 `maxToolInputElements` sets the most array elements and object members, added up, in the arguments of one tool call. A call above it gets an error and makes no API call. The default is no limit.
 
@@ -216,6 +230,24 @@ import { createMcpHandler, createServer, toAuthInfo } from '@offorte/mcp-server/
 const handler = createMcpHandler(() => createServer({ apiHost: 'https://gateway.offorte.com/api/v2/', version: '1.0.0' }));
 // Per request: handler.fetch(request, { authInfo: toAuthInfo({ accountName, apiKey }) })
 ```
+
+### Upgrading from 4.0 <!-- omit in toc -->
+
+Input is stricter, so a call that worked before can now give an error.
+
+All modes:
+
+- An account name can only have letters, digits, and hyphens.
+- `create_contact` removes unknown input keys, also in `tags`. Before, it sent them to the API. Set custom fields with `update_contact`.
+- A custom field key of a contact is `custom_` with 1 to 64 letters, digits, hyphens, or underscores.
+- Input texts have a maximum length: 255 characters for short fields, and 20,000 for long texts.
+- The server follows no redirect of the Offorte API, and has limits for the size of an answer and a request. See [Available Tools](#available-tools).
+
+HTTP mode:
+
+- On a `localhost` address, the server now checks the `Host` header. When a tunnel or proxy sends another name, add that name to `ALLOWED_HOSTS`.
+- On a `localhost` address, `ALLOWED_HOSTS` adds names. `localhost` always stays allowed.
+- In single-account mode, a request with an `Authorization` header now gets `400`. Before, the server ignored that header.
 
 ### Upgrading from 3.x <!-- omit in toc -->
 
@@ -249,6 +281,15 @@ HTTP mode:
 - Browser pages from other sites no longer get CORS headers, on any address. 2.x sent `Access-Control-Allow-Origin: *` to every page.
 - On a `localhost` address, and in single-account mode on any address, a request to `/mcp` from a page on another site now gets `403`. 2.x answered it.
 - Only `localhost`, `127.0.0.1`, and `[::1]` count as local origins. A page on a name such as `app.localhost` or on another `127.x.x.x` address also gets `403` in the same cases.
+
+## Privacy
+
+The tools give your AI app personal data from your Offorte account, such as names, email addresses, phone numbers, comments, and the answers of signers.
+Your AI app sends that data to the AI provider that you choose. You are responsible for following the privacy rules that apply to you, such as the GDPR.
+
+## Security
+
+Report a security problem in private. See [SECURITY.md](SECURITY.md).
 
 ## Development
 

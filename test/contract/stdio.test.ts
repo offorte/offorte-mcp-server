@@ -103,6 +103,14 @@ describe('stdio', () => {
 		},
 	);
 
+	it('refuses to start with an account name that has other characters than letters, digits, and hyphens', async () => {
+		const { code, stderr } = await runServer({ OFFORTE_ACCOUNT_NAME: 'a/b', OFFORTE_API_KEY: 'ofk_test_secret' });
+
+		expect(code).toBe(1);
+		expect(stderr).toContain('Use only letters, digits, and hyphens');
+		expect(stderr).not.toContain('ofk_test_secret');
+	});
+
 	it('writes only MCP messages to stdout', async () => {
 		const initialize = {
 			jsonrpc: '2.0',

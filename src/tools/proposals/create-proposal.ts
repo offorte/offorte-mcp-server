@@ -1,16 +1,16 @@
 import type { Tool } from '../../core/tool.js';
-import { idInput, idOrZeroInput } from '../../utils/schema.js';
+import { idInput, idOrZeroInput, shortTextInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { createProposalSchema } from '../../schemas/proposals.js';
 import { customFieldValuesSchema, tagsInputSchema } from '../../schemas/shared.js';
-import { throwApiInvalidResponseError } from '../../utils/errors.js';
+import { throwUnexpectedWriteAnswerError } from '../../utils/errors.js';
 
 const parameters = z.object({
 	account_user_id: idInput.optional(),
 	contact_id: idInput,
 	contact_people: z.array(idInput),
 	design_template_id: idInput,
-	name: z.string(),
+	name: shortTextInput,
 	proposal_template_id: idInput,
 	text_template_id: idInput,
 	custom_fields: customFieldValuesSchema.optional(),
@@ -38,7 +38,7 @@ export const createProposalTool: Tool<typeof parameters> = {
 		const parsed = createProposalSchema.safeParse(result);
 
 		if (!parsed.success) {
-			return throwApiInvalidResponseError(parsed.error);
+			return throwUnexpectedWriteAnswerError('The proposal may have been created', 'Check the proposals in Offorte or with search_proposals');
 		}
 
 		return parsed.data;

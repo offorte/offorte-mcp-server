@@ -53,23 +53,15 @@ describe('HTTP, single-account mode', () => {
 		}
 	});
 
-	it('uses the env account, also when a request sends another API key', async () => {
-		const client = await connectHttp(server, { headers: { Authorization: 'Bearer ofk_test_other' } });
-
-		try {
-			const users = await callTool(client, mock, usersCase);
-			expect(users.requests[0]).toMatchObject({ path: `/api/v2/${ACCOUNT}/account/users`, authorization: `Bearer ${API_KEY}` });
-		} finally {
-			await client.close();
-		}
-	});
-
-	it('answers 400 to a request with X-Offorte-Account', async () => {
+	it.each([
+		['X-Offorte-Account', 'other'],
+		['Authorization', 'Bearer ofk_test_other'],
+	])('answers 400 to a request with %s', async (name, value) => {
 		mock.reset();
-		const response = await rawRequest(server, '/mcp', { headers: { 'X-Offorte-Account': 'other' }, body: INITIALIZE_BODY });
+		const response = await rawRequest(server, '/mcp', { headers: { [name]: value }, body: INITIALIZE_BODY });
 
 		expect(response.status).toBe(400);
-		expect(response.body).toContain('single-account mode');
+		expect(response.body).toContain(`single-account mode. Remove the ${name} header`);
 		expect(response.headers['cache-control']).toBe('no-store');
 		expect(mock.requests).toEqual([]);
 	});
@@ -235,7 +227,7 @@ describe('HTTP, single-account mode', () => {
 		expect(post.headers['access-control-allow-origin']).toBe('http://127.0.0.1:5173');
 	});
 
-	it('refuses a non-loopback Origin on a loopback host, and checks no Host', async () => {
+	it('refuses a non-loopback Origin and a non-loopback Host on a loopback host', async () => {
 		const foreign = await rawRequest(server, '/mcp', { headers: { Origin: 'https://attacker.example' }, body: INITIALIZE_BODY });
 		expect(foreign.status).toBe(403);
 
@@ -243,7 +235,12 @@ describe('HTTP, single-account mode', () => {
 		expect(local.status).toBe(200);
 
 		const tunnel = await rawRequest(server, '/mcp', { headers: { Host: 'my-tunnel.example' }, body: INITIALIZE_BODY });
-		expect(tunnel.status).toBe(200);
+		expect(tunnel.status).toBe(403);
+
+		for (const host of ['127.0.0.1', '[::1]']) {
+			const loopback = await rawRequest(server, '/mcp', { headers: { Host: `${host}:${server.port}` }, body: INITIALIZE_BODY });
+			expect(loopback.status).toBe(200);
+		}
 	});
 });
 
@@ -268,6 +265,7 @@ describe('HTTP, per-request mode', () => {
 		['a key that is not ofk_', { Authorization: 'Bearer abc', 'X-Offorte-Account': 'acme' }],
 		['account .', { Authorization: 'Bearer ofk_test_acme', 'X-Offorte-Account': '.' }],
 		['account ..', { Authorization: 'Bearer ofk_test_acme', 'X-Offorte-Account': '..' }],
+		['an account with other characters', { Authorization: 'Bearer ofk_test_acme', 'X-Offorte-Account': 'a/b?c=1#d' }],
 	])('answers 401 with no tools and no API call for %s', async (_name, headers) => {
 		mock.reset();
 		const body = JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} });
@@ -278,18 +276,6 @@ describe('HTTP, per-request mode', () => {
 		expect(response.headers['cache-control']).toBe('no-store');
 		expect(response.body).not.toContain('get_account_users');
 		expect(mock.requests).toEqual([]);
-	});
-
-	it('keeps the account in one path segment', async () => {
-		const account = 'a/b?c=1#d';
-		const client = await connectHttp(server, { headers: perRequestHeaders(account) });
-
-		try {
-			const users = await callTool(client, mock, usersCase);
-			expect(users.requests).toEqual([expect.objectContaining({ path: '/api/v2/a%2Fb%3Fc%3D1%23d/account/users', query: {} })]);
-		} finally {
-			await client.close();
-		}
 	});
 
 	it.each<Era>(['legacy', 'modern'])('keeps two %s-era accounts apart in parallel requests', async (era) => {
@@ -434,15 +420,15 @@ describe('HTTP start and shutdown', () => {
 			const local = await rawRequest(server, '/mcp', { headers: { Origin: 'http://localhost:5173' }, body: INITIALIZE_BODY });
 			expect(local.status).toBe(200);
 
-			const noOrigin = await rawRequest(server, '/mcp', { body: INITIALIZE_BODY });
+			const noOrigin = await rawRequest(server, '/mcp', { headers: { Host: 'mcp.example.com' }, body: INITIALIZE_BODY });
 			expect(noOrigin.status).toBe(200);
 		} finally {
 			await server.stop();
 		}
 	});
 
-	it('checks Host on /mcp only when ALLOWED_HOSTS is set', async () => {
-		const server = await startHttpServer({ ALLOWED_HOSTS: 'mcp.example.com, localhost', OFFORTE_API_HOST: mock.apiHost });
+	it('adds ALLOWED_HOSTS to the localhost names, and checks Host only on /mcp', async () => {
+		const server = await startHttpServer({ ALLOWED_HOSTS: 'mcp.example.com', OFFORTE_API_HOST: mock.apiHost });
 
 		try {
 			const other = await rawRequest(server, '/mcp', { headers: { Host: 'other.example' }, body: INITIALIZE_BODY });
@@ -450,6 +436,9 @@ describe('HTTP start and shutdown', () => {
 
 			const allowed = await rawRequest(server, '/mcp', { headers: { Host: 'mcp.example.com', ...perRequestHeaders('acme') }, body: INITIALIZE_BODY });
 			expect(allowed.status).toBe(200);
+
+			const local = await rawRequest(server, '/mcp', { headers: perRequestHeaders('acme'), body: INITIALIZE_BODY });
+			expect(local.status).toBe(200);
 
 			const health = await rawRequest(server, '/health', { method: 'GET', headers: { Host: 'other.example' } });
 			expect(health.status).toBe(200);
@@ -469,6 +458,7 @@ describe('HTTP start and shutdown', () => {
 			answerTimeoutMs: 500,
 		});
 		await new Promise((resolve) => server.once('listening', resolve));
+		expect(server).toMatchObject({ headersTimeout: 10_000, requestTimeout: 60_000 });
 		mock.reset();
 		mock.queue([{ body: [], delayMs: 5000 }]);
 

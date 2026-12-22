@@ -1,9 +1,10 @@
 import type { Tool } from '../../core/tool.js';
 import { z } from 'zod';
 import { productDirectoriesSchema } from '../../schemas/products.js';
+import { shortTextInput } from '../../utils/schema.js';
 
 const parameters = z.object({
-	name: z.string(),
+	name: shortTextInput,
 });
 
 export const createProductDirectoryTool: Tool<typeof parameters> = {

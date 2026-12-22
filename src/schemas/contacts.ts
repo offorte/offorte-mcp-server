@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { idInput, optionalId } from '../utils/schema.js';
-import { tagSchema, tagsSchema } from './settings.js';
+import { idInput, longTextInput, optionalId, shortTextInput } from '../utils/schema.js';
+import { tagsSchema } from './settings.js';
 import { proposalsListSchema } from './proposals.js';
 import { contactType, tagsInputSchema } from './shared.js';
 
@@ -112,61 +112,59 @@ export const contactDetailsSchema = z
 /**
  * Create contact schema
  */
-export const contactCreateSchema = z
-	.object({
-		type: contactType,
-		name: z.string(),
-		street: z.string().optional(),
-		zipcode: z.string().optional(),
-		city: z.string().optional(),
-		state: z.string().optional(),
-		country: z.string().optional(),
-		phone: z.string().optional(),
-		email: z.string().optional(),
-		internet: z.string().optional(),
-		linkedin: z.string().optional(),
-		facebook: z.string().optional(),
-		twitter: z.string().optional(),
-		instagram: z.string().optional(),
-		coc_number: z.string().optional(),
-		vat_number: z.string().optional(),
-		tags: z.array(tagSchema.extend({ id: idInput })).optional(),
-		firstname: z.string().optional(),
-		lastname: z.string().optional(),
-		salutation: z.string().optional(),
-		mobile: z.string().optional(),
-	})
-	.loose();
+export const contactCreateSchema = z.object({
+	type: contactType,
+	name: shortTextInput,
+	street: shortTextInput.optional(),
+	zipcode: shortTextInput.optional(),
+	city: shortTextInput.optional(),
+	state: shortTextInput.optional(),
+	country: shortTextInput.optional(),
+	phone: shortTextInput.optional(),
+	email: shortTextInput.optional(),
+	internet: shortTextInput.optional(),
+	linkedin: shortTextInput.optional(),
+	facebook: shortTextInput.optional(),
+	twitter: shortTextInput.optional(),
+	instagram: shortTextInput.optional(),
+	coc_number: shortTextInput.optional(),
+	vat_number: shortTextInput.optional(),
+	tags: z.array(z.object({ id: idInput, name: shortTextInput })).optional(),
+	firstname: shortTextInput.optional(),
+	lastname: shortTextInput.optional(),
+	salutation: shortTextInput.optional(),
+	mobile: shortTextInput.optional(),
+});
 
 /**
  * Contact write schemas
  */
 const writeContactFields = {
-	street: z.string().optional(),
-	zipcode: z.string().optional(),
-	city: z.string().optional(),
-	state: z.string().optional(),
-	country: z.string().optional(),
-	phone: z.string().optional(),
-	email: z.string().optional(),
-	internet: z.string().optional(),
-	linkedin: z.string().optional(),
-	facebook: z.string().optional(),
-	twitter: z.string().optional(),
-	instagram: z.string().optional(),
+	street: shortTextInput.optional(),
+	zipcode: shortTextInput.optional(),
+	city: shortTextInput.optional(),
+	state: shortTextInput.optional(),
+	country: shortTextInput.optional(),
+	phone: shortTextInput.optional(),
+	email: shortTextInput.optional(),
+	internet: shortTextInput.optional(),
+	linkedin: shortTextInput.optional(),
+	facebook: shortTextInput.optional(),
+	twitter: shortTextInput.optional(),
+	instagram: shortTextInput.optional(),
 };
 
 const writePersonFields = {
-	firstname: z.string().optional(),
-	lastname: z.string().optional(),
-	salutation: z.string().optional(),
-	mobile: z.string().optional(),
+	firstname: shortTextInput.optional(),
+	lastname: shortTextInput.optional(),
+	salutation: shortTextInput.optional(),
+	mobile: shortTextInput.optional(),
 };
 
 const writeOrganisationFields = {
-	fax: z.string().optional(),
-	coc_number: z.string().optional(),
-	vat_number: z.string().optional(),
+	fax: shortTextInput.optional(),
+	coc_number: shortTextInput.optional(),
+	vat_number: shortTextInput.optional(),
 };
 
 const writeTagsAndCustomFields = {
@@ -175,20 +173,20 @@ const writeTagsAndCustomFields = {
 		.describe('Replaces all tags. Strings create new tags, { id, name } objects assign existing tags. An empty list changes nothing'),
 	// The API reads each custom field as its own custom_* key
 	custom_fields: z
-		.record(z.string().regex(/^custom_/), z.string())
+		.record(z.string().regex(/^custom_[A-Za-z0-9_-]{1,64}$/), longTextInput)
 		.optional()
 		.describe('Custom field values by their custom_* key from get_contact_details, for example { "custom_hobby": "knitting" }'),
 };
 
 export const personWriteSchema = z.object({
-	name: z.string().optional().describe('Full name of the person'),
+	name: shortTextInput.optional().describe('Full name of the person'),
 	...writeContactFields,
 	...writePersonFields,
 	...writeTagsAndCustomFields,
 });
 
 export const contactUpdateSchema = z.object({
-	name: z.string().optional().describe('Name of the organisation, or full name of a person contact'),
+	name: shortTextInput.optional().describe('Name of the organisation, or full name of a person contact'),
 	...writeContactFields,
 	...writePersonFields,
 	...writeOrganisationFields,

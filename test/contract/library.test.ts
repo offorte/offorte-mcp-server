@@ -143,6 +143,14 @@ describe('request-scoped credentials through authInfo', () => {
 		}
 	});
 
+	it('refuses an account name with other characters than letters, digits, and hyphens', async () => {
+		const credentials = { accountName: 'a/b', apiKey: API_KEY };
+		const authInfo = library.toAuthInfo({ ...credentials, accountName: ACCOUNT });
+
+		expect(() => library.toAuthInfo(credentials)).toThrow(library.UserError);
+		expect(library.credentialsFromAuthInfo({ ...authInfo, extra: { accountName: 'a/b' } })).toBeUndefined();
+	});
+
 	it('answers a tool call without credentials with an error and calls no API', async () => {
 		const mock = await startMockApi();
 		const handler = libraryHandler(library, { apiHost: mock.apiHost, version: VERSION });

@@ -1,13 +1,13 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
-import { idInput, idOrZeroInput } from '../../utils/schema.js';
+import { idInput, idOrZeroInput, shortTextInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { createProposalSchema } from '../../schemas/proposals.js';
-import { throwApiInvalidResponseError } from '../../utils/errors.js';
+import { throwUnexpectedWriteAnswerError } from '../../utils/errors.js';
 
 const parameters = z.object({
 	proposal_id: idInput,
-	name: z.string(),
+	name: shortTextInput,
 	contact_id: idInput,
 	contact_people: z.array(idInput).optional(),
 	// 0 means no directory
@@ -32,7 +32,7 @@ export const copyProposalTool: Tool<typeof parameters> = {
 		const parsed = createProposalSchema.safeParse(result);
 
 		if (!parsed.success) {
-			return throwApiInvalidResponseError(parsed.error);
+			return throwUnexpectedWriteAnswerError('The copy may have been created', 'Check the proposals in Offorte or with search_proposals');
 		}
 
 		return parsed.data;

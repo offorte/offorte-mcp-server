@@ -1,6 +1,6 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
-import { idInput } from '../../utils/schema.js';
+import { idInput, shortTextInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { personSchema, personWriteSchema } from '../../schemas/contacts.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
@@ -8,7 +8,7 @@ import { throwApiInvalidResponseError } from '../../utils/errors.js';
 const parameters = z
 	.object({ contact_id: idInput.describe('The organisation that the person joins') })
 	.extend(personWriteSchema.shape)
-	.extend({ name: z.string().describe('Full name of the person') });
+	.extend({ name: shortTextInput.describe('Full name of the person') });
 
 export const createContactPersonTool: Tool<typeof parameters> = {
 	name: 'create_contact_person',
