@@ -1,8 +1,8 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
 import { sendProposalSchema } from '../../schemas/proposals.js';
-import { throwApiInvalidResponseError } from '../../utils/errors.js';
-import { idInput } from '../../utils/schema.js';
+import { throwUnexpectedWriteAnswerError } from '../../utils/errors.js';
+import { idInput, longTextInput } from '../../utils/schema.js';
 import { z } from 'zod';
 
 const parameters = z.object({
@@ -10,7 +10,7 @@ const parameters = z.object({
 	send_message_id: idInput.optional(),
 	// Advertise the API default, but do not send it: Zod 4 would apply .default() inside .optional() and add send_method to the request
 	send_method: z.enum(['offorte', 'self']).optional().meta({ default: 'offorte' }),
-	send_message: z.string().optional(),
+	send_message: longTextInput.optional(),
 	password_reset: z.boolean().optional(),
 	include_proposal_links: z
 		.boolean()
@@ -20,7 +20,7 @@ const parameters = z.object({
 
 export const sendProposalTool: Tool<typeof parameters> = {
 	name: 'send_proposal',
-	description: 'Send a proposal to its assigned contacts',
+	description: 'Send a proposal to its assigned contacts. Ask the user to confirm first.',
 	parameters,
 	output: sendProposalSchema,
 	annotations: {
@@ -35,7 +35,7 @@ export const sendProposalTool: Tool<typeof parameters> = {
 		const parsed = sendProposalSchema.safeParse(result);
 
 		if (!parsed.success) {
-			return throwApiInvalidResponseError(parsed.error);
+			return throwUnexpectedWriteAnswerError('The proposal may have been sent', 'Check its status with get_proposal_details');
 		}
 
 		return parsed.data;

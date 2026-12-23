@@ -2,10 +2,11 @@ import type { Tool } from '../../core/tool.js';
 import { z } from 'zod';
 import { proposalsListSchema } from '../../schemas/proposals.js';
 import { throwApiInvalidResponseError } from '../../utils/errors.js';
+import { shortTextInput } from '../../utils/schema.js';
 import { PAGE_SIZE } from '../../utils/requests.js';
 
 const parameters = z.object({
-	search: z.string(),
+	search: shortTextInput,
 	page: z.number().int().min(1).optional().describe('Page number, starting at 1'),
 });
 

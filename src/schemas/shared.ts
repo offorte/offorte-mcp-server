@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { idInput } from '../utils/schema.js';
+import { idInput, longTextInput, shortTextInput } from '../utils/schema.js';
 
 export const contactType = z.enum(['organisation', 'person']);
 export const proposalStatus = z.enum(['edit', 'open', 'won', 'lost', 'closed']);
@@ -13,7 +13,7 @@ export const customFieldSchema = z
 	})
 	.loose();
 
-export const tagsInputSchema = z.array(z.union([z.string(), z.object({ id: idInput, name: z.string() })]));
+export const tagsInputSchema = z.array(z.union([shortTextInput, z.object({ id: idInput, name: shortTextInput })]));
 
 // Proposal custom field values
-export const customFieldValuesSchema = z.array(z.object({ name: z.string(), value: z.string() }));
+export const customFieldValuesSchema = z.array(z.object({ name: shortTextInput, value: longTextInput }));

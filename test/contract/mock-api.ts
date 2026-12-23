@@ -12,7 +12,10 @@ export interface RecordedRequest {
 export interface MockAnswer {
 	status?: number;
 	body?: unknown;
+	headers?: Record<string, string>;
 	delayMs?: number;
+	/** Breaks the connection before the answer, or after half of its body */
+	breakConnection?: 'before' | 'halfway';
 }
 
 export interface MockApi {
@@ -116,8 +119,19 @@ export async function startMockApi(): Promise<MockApi> {
 			return;
 		}
 
-		res.writeHead(answer.status ?? 200, { 'Content-Type': 'application/json' });
-		res.end(answer.body === undefined ? '' : JSON.stringify(answer.body));
+		if (answer.breakConnection === 'before') {
+			req.socket.destroy();
+			return;
+		}
+
+		const body = answer.body === undefined ? '' : JSON.stringify(answer.body);
+		res.writeHead(answer.status ?? 200, { 'Content-Type': 'application/json', ...answer.headers });
+
+		if (answer.breakConnection === 'halfway') {
+			res.write(body.slice(0, body.length / 2), () => req.socket.destroy());
+			return;
+		}
+		res.end(body);
 	});
 
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));

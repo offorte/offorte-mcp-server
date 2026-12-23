@@ -62,17 +62,17 @@ describe('API paths stay under <apiHost><account>/', () => {
 			timeoutMs: 5000,
 			userAgent: 'test',
 		});
-		const originOnly = createOfforteApi({ apiHost: mock.origin, accountName: '.evil.test', apiKey: API_KEY, timeoutMs: 5000, userAgent: 'test' });
+		const originOnly = createOfforteApi({ apiHost: mock.origin, accountName: 'evil-test', apiKey: API_KEY, timeoutMs: 5000, userAgent: 'test' });
 
 		await noSlash.get('/account/users');
 		await originOnly.get('/account/users');
-		expect(mock.requests.map(({ path }) => path)).toEqual([`/api/v2/${ACCOUNT}/account/users`, '/.evil.test/account/users']);
+		expect(mock.requests.map(({ path }) => path)).toEqual([`/api/v2/${ACCOUNT}/account/users`, '/evil-test/account/users']);
 	});
 
-	it.each(['.', '..', ''])('refuses the account name %j', async (accountName) => {
+	it.each(['.', '..', '', 'a/b', 'a_b', 'a.b', 'a%2Fb', 'acme\n'])('refuses the account name %j', async (accountName) => {
 		const other = createOfforteApi({ apiHost: mock.apiHost, accountName, apiKey: API_KEY, timeoutMs: 5000, userAgent: 'test' });
 
-		await expect(other.get('/account/users')).rejects.toThrow(REFUSED);
+		await expect(other.get('/account/users')).rejects.toThrow('the account name is not valid');
 		expect(mock.requests).toEqual([]);
 	});
 

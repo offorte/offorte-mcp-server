@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { falseOrString, idInput, optionalId, stringOrNumber } from '../utils/schema.js';
+import { falseOrShortTextInput, idInput, longTextInput, optionalId, shortTextInput, stringOrNumber } from '../utils/schema.js';
 import { contactType, proposalStatus } from './shared.js';
 
 export const proposalListSchema = z
@@ -42,25 +42,20 @@ export const proposalDirectoriesSchema = z.object({
 
 // Proposal details returns some row numbers as text, for example discount_value: "10", and an unset number as "".
 // Accept a row copied from details as it is, so a full-row update does not fail on these values.
-const numberOrText = z.union([
-	z.number(),
-	z.literal(''),
-	z
-		.string()
-		.regex(/^-?\d+(\.\d+)?$/)
-		.transform(Number),
-]);
+const numberOrText = z.union([z.number(), z.literal(''), shortTextInput.regex(/^-?\d+(\.\d+)?$/).transform(Number)]);
 
 // Proposal details returns no id as null, and an unset one can be "". Both mean that the row has no catalog product.
 const rowProductId = z.union([idInput, z.literal(''), z.string().regex(/^\d+$/).transform(Number).pipe(idInput)]).nullable();
 
 // Proposal details casts every id and *_id value: "" becomes null and numeric text becomes a number, for example "2024" becomes 2024.
 // Turn it back into the text that the Editor stored.
-const uniqueIdText = stringOrNumber.nullable().transform((id) => (id === null ? '' : String(id)));
+const idAsText = (id: number | string | null) => (id === null ? '' : String(id));
+const uniqueIdText = stringOrNumber.nullable().transform(idAsText);
+const uniqueIdInput = z.union([z.number(), shortTextInput]).nullable().transform(idAsText);
 
 export const proposalContentRowSchema = z.object({
-	content: z.string(),
-	discount_type: falseOrString.nullable().optional(),
+	content: longTextInput,
+	discount_type: falseOrShortTextInput.nullable().optional(),
 	discount_value: numberOrText.nullable().optional(),
 	hide_price: z.boolean().nullable().optional(),
 	hide_quantity: z.boolean().nullable().optional(),
@@ -68,11 +63,11 @@ export const proposalContentRowSchema = z.object({
 	product_id: rowProductId.optional(),
 	quantity: z.number().nullable().optional(),
 	recurring_include_in_totals: z.boolean().nullable().optional(),
-	recurring_type: falseOrString.nullable().optional(),
-	selectable: falseOrString.nullable().optional(),
-	sku: z.union([z.string(), z.number()]).nullable().optional(),
-	type: z.string(),
-	unique_id: uniqueIdText.optional(),
+	recurring_type: falseOrShortTextInput.nullable().optional(),
+	selectable: falseOrShortTextInput.nullable().optional(),
+	sku: z.union([shortTextInput, z.number()]).nullable().optional(),
+	type: shortTextInput,
+	unique_id: uniqueIdInput.optional(),
 	user_quantity: z.boolean().nullable().optional(),
 	user_selected: z.boolean().nullable().optional(),
 	// null means the table default VAT. Proposal details returns the stored -1 as null, but a write only accepts -1.
@@ -85,7 +80,7 @@ export const proposalContentRowSchema = z.object({
 
 export const proposalContentPricetableSchema = z.object({
 	// A table without a Unique ID has id "" in get_proposal_details. It cannot be targeted.
-	id: z.string().min(1),
+	id: shortTextInput.min(1),
 	rows: z.array(proposalContentRowSchema),
 });
 

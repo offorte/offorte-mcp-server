@@ -59,16 +59,13 @@ const EXPECTED_HINTS: Record<string, Hints> = {
 		]),
 	),
 	...Object.fromEntries(
-		[
-			'update_proposal',
-			'update_proposal_pricetables',
-			'update_contact',
-			'update_contact_person',
-			'update_product',
-			'update_product_directory',
-			'delete_proposal',
-		].map((name) => [name, [false, true, false]]),
+		['update_contact', 'update_contact_person', 'update_product', 'update_product_directory', 'delete_proposal'].map((name) => [
+			name,
+			[false, true, false],
+		]),
 	),
+	update_proposal: [false, true, true],
+	update_proposal_pricetables: [false, true, true],
 	update_proposal_status: [false, true, true],
 	send_proposal: [false, true, true],
 };
@@ -263,6 +260,51 @@ describe('ids in tool input', () => {
 
 		expect(outcome.result?.isError).toBe(false);
 		expect(outcome.requests[0].body).toMatchObject(none);
+	});
+});
+
+describe('text in tool input', () => {
+	it('refuses a text above its limit and a wrong custom field key, and calls no API', async () => {
+		const mock = await startMockApi();
+		const client = await connectStdio(mock);
+		const call = (tool: string, args: Record<string, unknown>) => callTool(client, mock, { id: 'text', tool, kind: 'invalid-input', args });
+		const customFields = (custom_fields: Record<string, string>) => call('update_contact', { contact_id: 10, custom_fields });
+		const priceRow = (values: Record<string, string>) =>
+			call('update_proposal_pricetables', { proposal_id: 100, pricetables: [{ id: 'pt1', rows: [{ type: 'price', content: 'Hour', ...values }] }] });
+		const shortTexts = (length: number) => [
+			...['unique_id', 'discount_type', 'recurring_type', 'selectable', 'discount_value'].map((key) => () => priceRow({ [key]: '1'.repeat(length) })),
+			() => call('get_contact_details', { contact_id: '1'.repeat(length) }),
+		];
+
+		try {
+			await callTool(client, mock, CASES[0]);
+
+			for (const outcome of [
+				await call('create_contact', { type: 'person', name: 'x'.repeat(256) }),
+				await call('send_proposal', { proposal_id: 100, send_message: 'x'.repeat(20_001) }),
+				await customFields({ custom_hobby: 'x'.repeat(20_001) }),
+				await customFields({ 'custom_a b': 'x' }),
+				await customFields({ custom_: 'x' }),
+				await customFields({ [`custom_${'x'.repeat(65)}`]: 'x' }),
+			]) {
+				expect(outcome.result?.text[0]).toMatch(/^Input validation error/);
+				expect(outcome.requests).toEqual([]);
+			}
+			for (const send of shortTexts(256)) {
+				const outcome = await send();
+				expect(outcome.result?.text[0]).toMatch(/^Input validation error/);
+				expect(outcome.requests).toEqual([]);
+			}
+			for (const send of shortTexts(255)) {
+				expect((await send()).requests).not.toEqual([]);
+			}
+
+			expect((await call('create_contact', { type: 'person', name: 'x'.repeat(255) })).requests).toHaveLength(1);
+			expect((await customFields({ [`custom_${'x'.repeat(64)}`]: 'x'.repeat(20_000) })).requests).not.toEqual([]);
+		} finally {
+			await client.close();
+			await mock.close();
+		}
 	});
 });
 

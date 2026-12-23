@@ -1,13 +1,20 @@
 import type { Server } from 'node:http';
 import { serve } from '@hono/node-server';
 import { hostHeaderValidation, localhostOriginValidation } from '@modelcontextprotocol/hono';
-import { createMcpHandler, localhostAllowedOrigins, PARSE_ERROR, readRequestBody, validateOriginHeader } from '@modelcontextprotocol/server';
+import {
+	createMcpHandler,
+	localhostAllowedHostnames,
+	localhostAllowedOrigins,
+	PARSE_ERROR,
+	readRequestBody,
+	validateOriginHeader,
+} from '@modelcontextprotocol/server';
 import { type Context, Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { toAuthInfo } from '../core/auth.js';
 import { createServer } from '../core/server.js';
-import type { OfforteCredentials } from '../utils/requests.js';
+import { ACCOUNT_NAME, type OfforteCredentials } from '../utils/requests.js';
 
 const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '::1'];
 const ACCOUNT_HEADER = 'X-Offorte-Account';
@@ -20,10 +27,15 @@ const SHUTDOWN_WAIT_MS = 4_000;
 
 // Above the time of a tool with three Offorte API calls that all take the full API timeout
 const ANSWER_TIMEOUT_MS = 120_000;
+const HEADERS_TIMEOUT_MS = 10_000;
+const REQUEST_TIMEOUT_MS = 60_000;
+// Node checks both timeouts at this interval. Its default of 30 seconds would make 10 seconds up to 40.
+const TIMEOUT_CHECK_INTERVAL_MS = 2_000;
 const MAX_CONNECTIONS = 100;
 const MAX_REQUEST_BODY_BYTES = 1024 * 1024;
 // A price row has at most 19 fields and is one element itself, so this fits about 1,000 full rows
 const MAX_TOOL_INPUT_ELEMENTS = 20_000;
+const MAX_LOG_LINE_LENGTH = 500;
 
 // FastMCP's CORS headers plus the account header and WWW-Authenticate, so localhost browser clients keep working
 const CORS_HEADERS = {
@@ -49,6 +61,7 @@ export interface HttpOptions {
 	version: string;
 	host: string;
 	port: number;
+	/** Host names that the Host header may carry. On a loopback host, they are added to the localhost names. */
 	allowedHosts: string[] | undefined;
 	/** Set: every request uses this account. Not set: each request sends its own credentials. */
 	credentials: OfforteCredentials | undefined;
@@ -64,10 +77,16 @@ function requestCredentials(c: Context): OfforteCredentials | undefined {
 	const apiKey = BEARER_API_KEY.exec(c.req.header('Authorization') ?? '')?.[1];
 	const accountName = c.req.header(ACCOUNT_HEADER);
 
-	if (!apiKey || !accountName || accountName === '.' || accountName === '..') {
+	if (!apiKey || !accountName || !ACCOUNT_NAME.test(accountName)) {
 		return undefined;
 	}
 	return { accountName, apiKey };
+}
+
+// An error can hold text from a request. Without control characters, it cannot add a line to the log.
+function logError(error: Error) {
+	const text = (error.stack ?? String(error)).replace(/[\p{Cc}\u2028\u2029]+\s*/gu, ' ');
+	console.error(text.slice(0, MAX_LOG_LINE_LENGTH));
 }
 
 function parseJson(text: string): unknown {
@@ -82,7 +101,7 @@ export function createHttpApp({ apiHost, version, host, allowedHosts, credential
 	const state = { shuttingDown: false };
 	// Each tool call reads the credentials from the authInfo of its own request
 	const handler = createMcpHandler(() => createServer({ apiHost, version, maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS }), {
-		onerror: (error) => console.error(error),
+		onerror: logError,
 		maxSubscriptions: 0,
 		maxRequestBodySize: MAX_REQUEST_BODY_BYTES,
 	});
@@ -101,8 +120,8 @@ export function createHttpApp({ apiHost, version, host, allowedHosts, credential
 	if (isLoopbackHost || credentials) {
 		app.use('/mcp', localhostOriginValidation());
 	}
-	if (allowedHosts) {
-		app.use('/mcp', hostHeaderValidation(allowedHosts));
+	if (isLoopbackHost || allowedHosts) {
+		app.use('/mcp', hostHeaderValidation([...(isLoopbackHost ? localhostAllowedHostnames() : []), ...(allowedHosts ?? [])]));
 	}
 
 	// After the /mcp checks, so a refused preflight gets 403 too
@@ -115,16 +134,23 @@ export function createHttpApp({ apiHost, version, host, allowedHosts, credential
 	app.on(['GET', 'DELETE'], '/mcp', (c) => jsonRpcError(c, 405, 'Method not allowed.', { Allow: 'POST' }));
 
 	app.post('/mcp', async (c) => {
-		if (credentials && c.req.header(ACCOUNT_HEADER) !== undefined) {
-			return jsonRpcError(c, 400, `This server runs in single-account mode. Remove the ${ACCOUNT_HEADER} header.`);
+		const refusedHeader = credentials && [ACCOUNT_HEADER, 'Authorization'].find((name) => c.req.header(name) !== undefined);
+
+		if (refusedHeader) {
+			return jsonRpcError(c, 400, `This server runs in single-account mode. Remove the ${refusedHeader} header.`);
 		}
 
 		const requestAccount = credentials ?? requestCredentials(c);
 
 		if (!requestAccount) {
-			return jsonRpcError(c, 401, `Send Authorization: Bearer <Offorte API key> and ${ACCOUNT_HEADER}: <account name>.`, {
-				'WWW-Authenticate': 'Bearer',
-			});
+			return jsonRpcError(
+				c,
+				401,
+				`Send Authorization: Bearer <Offorte API key> and ${ACCOUNT_HEADER}: <account name>. An account name has only letters, digits, and hyphens.`,
+				{
+					'WWW-Authenticate': 'Bearer',
+				},
+			);
 		}
 
 		const request = c.req.raw;
@@ -160,7 +186,12 @@ export function startHttp(options: HttpOptions) {
 	const { answerTimeoutMs = ANSWER_TIMEOUT_MS } = options;
 	const mode = options.credentials ? 'one account from the environment' : 'credentials from each request';
 
-	const server = serve({ fetch: app.fetch, hostname: options.host, port: options.port }, ({ port }) => {
+	const serverOptions = {
+		headersTimeout: HEADERS_TIMEOUT_MS,
+		requestTimeout: REQUEST_TIMEOUT_MS,
+		connectionsCheckingInterval: TIMEOUT_CHECK_INTERVAL_MS,
+	};
+	const server = serve({ fetch: app.fetch, hostname: options.host, port: options.port, serverOptions }, ({ port }) => {
 		console.error(`Offorte MCP server is running at http://${options.host}:${port}/mcp (${mode})`);
 	}) as Server;
 

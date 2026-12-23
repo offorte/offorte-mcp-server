@@ -13,14 +13,47 @@ jobs:
         permissions:
             contents: read
 
-    release:
+    # The only build of a release. It runs without secrets, and it cannot ask for a publishing identity.
+    build:
         needs: checks
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+              with:
+                  persist-credentials: false
+
+            - name: 'setup pnpm'
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+            # No dependency cache: these files are published, so this job does not reuse files that the checks job wrote
+            - name: Setup Node.js
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: '24'
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Run build
+              run: pnpm run build
+
+            - name: Save the build
+              uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+              with:
+                  name: dist
+                  path: dist/
+                  if-no-files-found: error
+                  overwrite: true
+
+    release:
+        needs: build
         runs-on: ubuntu-latest
         permissions:
             contents: write
             issues: read
             pull-requests: write
-            id-token: write
         steps:
             - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
               with:
@@ -30,7 +63,33 @@ jobs:
             - name: 'setup pnpm'
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-            # No dependency cache: this job can publish, so it does not reuse files that the checks job wrote
+            - name: Setup Node.js
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+              with:
+                  node-version: '24'
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            # Creates the version tag and the GitHub release
+            - name: Release
+              env:
+                  GH_TOKEN: ${{ secrets.GH_TOKEN }}
+              run: npx semantic-release
+
+    # The only job that can publish to npm. It installs no dependencies and does not build.
+    publish:
+        needs: release
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            id-token: write
+        steps:
+            - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
             - name: Setup Node.js
               uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
               with:
@@ -38,15 +97,68 @@ jobs:
                   registry-url: 'https://registry.npmjs.org/'
                   always-auth: true
 
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+            - name: Get the build
+              uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+              with:
+                  name: dist
+                  path: dist/
 
-            - name: Run build
-              run: pnpm run build
+            # An artifact does not keep file modes
+            - name: Make the server file executable
+              run: chmod 755 dist/server.js
 
-            - name: Release
+            # Reads the tag, so a new run of a job that failed to publish still finds its version
+            - name: Set the version in package.json and the README
+              id: release
+              run: |
+                  tag=$(git tag --points-at HEAD --list 'v*' | sort -V | tail -n 1)
+                  if [ -z "$tag" ]; then
+                      echo 'No new version'
+                      exit 0
+                  fi
+                  version=${tag#v}
+                  npm version "$version" --no-git-tag-version --allow-same-version --ignore-scripts
+                  sed -i -E "s#(@offorte/mcp-server@)[0-9]+\.[0-9]+\.[0-9]+#\1${version}#g" README.md
+                  echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+            # The tag is made before the GitHub release, so a tag alone does not prove that the release exists.
+            # The tag points at this commit, and this API path finds only published releases.
+            - name: Check the GitHub release
+              if: steps.release.outputs.version
               env:
-                  GH_TOKEN: ${{ secrets.GH_TOKEN }}
-                  NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+                  GH_TOKEN: ${{ github.token }}
+                  VERSION: ${{ steps.release.outputs.version }}
+              run: |
+                  if ! gh api "repos/${GITHUB_REPOSITORY}/releases/tags/v${VERSION}" --silent; then
+                      echo "::error::No published GitHub release found for tag v${VERSION}, so nothing was published to npm. Create the release for this tag, then run this job again."
+                      exit 1
+                  fi
+
+            # npm uses trusted publishing when it is set up for this workflow, and else the token
+            - name: Publish to npm
+              if: steps.release.outputs.version
+              env:
                   NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-              run: npx semantic-release
+                  VERSION: ${{ steps.release.outputs.version }}
+              run: |
+                  if [ -n "$(npm view "@offorte/mcp-server@${VERSION}" version 2>/dev/null)" ]; then
+                      echo "Version ${VERSION} is already on npm"
+                      exit 0
+                  fi
+                  npm publish --ignore-scripts --provenance
+
+            # The release is done here. A refused push only leaves the old version in the README on main.
+            - name: Commit the README version
+              if: steps.release.outputs.version
+              continue-on-error: true
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+                  VERSION: ${{ steps.release.outputs.version }}
+              run: |
+                  if git diff --quiet -- README.md; then
+                      exit 0
+                  fi
+                  git config user.name 'github-actions[bot]'
+                  git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                  git commit -m "docs: show version ${VERSION} in the README [skip ci]" -- README.md
+                  git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main

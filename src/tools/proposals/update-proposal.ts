@@ -1,7 +1,7 @@
 import type { Tool } from '../../core/tool.js';
 import { apiPath } from '../../utils/requests.js';
 import { UserError } from '../../utils/errors.js';
-import { idInput } from '../../utils/schema.js';
+import { idInput, shortTextInput } from '../../utils/schema.js';
 import { z } from 'zod';
 import { proposalDetailsSchema } from '../../schemas/proposals.js';
 import { customFieldValuesSchema, tagsInputSchema } from '../../schemas/shared.js';
@@ -9,7 +9,7 @@ import { customFieldValuesSchema, tagsInputSchema } from '../../schemas/shared.j
 // A closed list: status, directory_id and content are never sent from this tool
 const parameters = z.object({
 	proposal_id: idInput,
-	name: z.string().optional(),
+	name: shortTextInput.optional(),
 	account_user_id: idInput.optional().describe('The user who owns the proposal. See get_account_users'),
 	contact_id: idInput.optional().describe('A new contact resets the receivers to the defaults of that contact. A won proposal cannot change contact'),
 	contact_people: z.array(idInput).optional().describe('Receivers: person ids of the organisation in contact_id. Each receiver needs an email address'),
@@ -31,7 +31,7 @@ export const updateProposalTool: Tool<typeof parameters> = {
 		readOnlyHint: false,
 		destructiveHint: true,
 		idempotentHint: true,
-		openWorldHint: false,
+		openWorldHint: true,
 	},
 	async execute({ proposal_id, ...fields }, { api }) {
 		if (Object.keys(fields).length === 0) {

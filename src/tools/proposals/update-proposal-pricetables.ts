@@ -25,8 +25,9 @@ export const updateProposalPricetablesTool: Tool<typeof parameters> = {
 		title: 'Update Proposal Price Tables',
 		readOnlyHint: false,
 		destructiveHint: true,
-		idempotentHint: true,
-		openWorldHint: false,
+		// A repeat clears the choices that the customer made in between
+		idempotentHint: false,
+		openWorldHint: true,
 	},
 	async execute({ proposal_id, pricetables }, { api }) {
 		// Send only the price tables, so this tool cannot change other proposal fields

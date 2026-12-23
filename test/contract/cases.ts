@@ -142,7 +142,7 @@ export const CASES: ContractCase[] = [
 		id: 'create_contact',
 		tool: 'create_contact',
 		kind: 'success',
-		args: { type: 'organisation', name: 'New BV', city: 'Delft', tags: [{ id: 7, name: 'vip' }], extra_key: 'kept' },
+		args: { type: 'organisation', name: 'New BV', city: 'Delft', tags: [{ id: 7, name: 'vip', extra_key: 'removed' }], extra_key: 'removed' },
 		answers: [ok({ id: 13 })],
 	},
 	// Today create_contact only accepts tags as { id, name } objects
@@ -291,7 +291,22 @@ export const CASES: ContractCase[] = [
 	},
 	{ id: 'get_account_users/wrong-format', tool: 'get_account_users', kind: 'wrong-format', args: {}, answers: [ok({ users: 'none' })] },
 	{ id: 'get_proposal_details/wrong-format', tool: 'get_proposal_details', kind: 'wrong-format', args: { proposal_id: 100 }, answers: [ok({ id: 'x' })] },
-	{ id: 'send_proposal/wrong-format', tool: 'send_proposal', kind: 'wrong-format', args: { proposal_id: 100 }, answers: [ok({ receivers: 'none' })] },
+	// After these writes, an unexpected answer gives a fixed text without the format problems
+	{ id: 'send_proposal/wrong-format', tool: 'send_proposal', kind: 'tool-error', args: { proposal_id: 100 }, answers: [ok({ receivers: 'none' })] },
+	{
+		id: 'create_proposal/wrong-format',
+		tool: 'create_proposal',
+		kind: 'tool-error',
+		args: { contact_id: 10, contact_people: [11], design_template_id: 2, name: 'P', proposal_template_id: 5, text_template_id: 3 },
+		answers: [ok({ id: 'x' })],
+	},
+	{
+		id: 'copy_proposal/wrong-format',
+		tool: 'copy_proposal',
+		kind: 'tool-error',
+		args: { proposal_id: 100, name: 'Copy', contact_id: 10 },
+		answers: [ok([])],
+	},
 
 	{
 		id: 'update_contact/read-back-error',
