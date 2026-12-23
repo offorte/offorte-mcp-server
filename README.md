@@ -318,5 +318,6 @@ Check the NPM scripts for all commands, below is a short summary of the most imp
 | `pnpm format`  | Format code using Prettier and ESLint |
 
 `pnpm dev` opens the MCP Inspector in the terminal, and `pnpm inspect` opens it in the browser. Both run the source and need Node.js `24.22.1` or newer.
-The contract tests compare every tool with values recorded from the FastMCP version (commit `4037cda`) in `test/contract/baseline.json`. Later changes to tool descriptions, inputs, and cases, and to the `get_initial_context` text, are made in that file on purpose.
+The contract tests compare every tool with the values in `test/contract/baseline.json`, recorded from the built server against a mock API.
+After a contract change on purpose, record the file again and review its diff: `pnpm build && node --import tsx test/contract/record-baseline.ts`. The same code always gives the same file.
 `node --expose-gc --import tsx test/memory-check.ts` checks that HTTP mode does not grow its memory per request.

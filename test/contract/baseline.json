@@ -1,107 +1,933 @@
 {
-	"recordedFrom": "commit 4037cda (FastMCP 4.28.4)",
 	"tools": [
 		{
 			"name": "get_initial_context",
+			"title": "Get MCP Server Instructions",
 			"description": "IMPORTANT: Call this tool once at the start of each conversation, before any other tool. It returns the usage instructions and the Offorte account context.",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"message": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"message"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get MCP Server Instructions",
 				"readOnlyHint": true,
+				"destructiveHint": false,
 				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_account_users",
+			"title": "Get Account Users",
 			"description": "Lists all account users for the current account",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"email": {
+											"type": "string"
+										},
+										"firstname": {
+											"type": "string"
+										},
+										"lastname": {
+											"type": "string"
+										},
+										"phone": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"jobtitle": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"date_lastlogin": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"email",
+										"firstname",
+										"lastname",
+										"phone",
+										"jobtitle",
+										"date_lastlogin"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Account Users",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_automation_sets",
+			"title": "Get Automation Sets",
 			"description": "Lists automation sets which are used as an optional input to create a new proposal",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Automation Sets",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_contact_details",
+			"title": "Get Contact Details",
 			"description": "Get all details for a contact by id",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
 					"contact_id": {
 						"type": "string",
-						"pattern": "^\\d+$",
-						"maxLength": 255
+						"maxLength": 255,
+						"pattern": "^\\d+$"
 					}
 				},
 				"required": [
 					"contact_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "number"
+							},
+							"city": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"country": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"state": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"street": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"zipcode": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"facebook": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"instagram": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"internet": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"linkedin": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"twitter": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"email": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"phone": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"mobile": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"fax": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"name": {
+								"type": "string"
+							},
+							"coc_number": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"vat_number": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"account_user_id": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"account_user_name": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"date_created": {
+								"type": "string"
+							},
+							"proposals_open": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"proposals_won": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"people": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"city": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"country": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"state": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"street": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"zipcode": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"facebook": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"instagram": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"internet": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"linkedin": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"twitter": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"email": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"phone": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"mobile": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"fax": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"firstname": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"lastname": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"fullname": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"salutation": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"total_proposals": {
+											"type": [
+												"number",
+												"null"
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": {}
+								}
+							},
+							"type": {
+								"type": "string",
+								"enum": [
+									"organisation",
+									"person"
+								]
+							},
+							"proposals": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										},
+										"account_user_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"contact_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"contact_name": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"contact_person_fullname": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"contact_type": {
+											"type": "string",
+											"enum": [
+												"organisation",
+												"person"
+											]
+										},
+										"date_created": {
+											"type": "string"
+										},
+										"date_modified": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"date_viewed": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"date_won": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"directory_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"price_total": {
+											"type": "string"
+										},
+										"proposal_nr": {
+											"type": [
+												"number",
+												"string"
+											]
+										},
+										"status": {
+											"type": "string",
+											"enum": [
+												"edit",
+												"open",
+												"won",
+												"lost",
+												"closed"
+											]
+										},
+										"total_price": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"total_price_override": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"version_id": {
+											"type": "number"
+										}
+									},
+									"required": [
+										"id",
+										"name",
+										"date_created",
+										"price_total",
+										"proposal_nr",
+										"status",
+										"version_id"
+									],
+									"additionalProperties": {}
+								}
+							},
+							"tags": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"id",
+							"name",
+							"date_created",
+							"type"
+						],
+						"additionalProperties": {}
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Contact Details",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_design_templates",
+			"title": "Get Design Templates",
 			"description": "Lists available design templates which are used to create new proposals",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Design Templates",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_email_templates",
+			"title": "Get Email Templates",
 			"description": "Lists available email templates which are used to send proposals",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Email Templates",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_proposal_details",
+			"title": "Get Proposal Details",
 			"description": "Get all details for a proposal by id, including its price tables with their Unique IDs and rows",
 			"inputSchema": {
 				"type": "object",
@@ -115,132 +941,904 @@
 				"required": [
 					"proposal_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "number"
+							},
+							"name": {
+								"type": "string"
+							},
+							"status": {
+								"type": "string",
+								"enum": [
+									"edit",
+									"open",
+									"won",
+									"lost",
+									"closed"
+								]
+							},
+							"price_total": {
+								"type": "string"
+							},
+							"content": {}
+						},
+						"required": [
+							"id",
+							"name",
+							"status",
+							"price_total",
+							"content"
+						],
+						"additionalProperties": {}
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Proposal Details",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_proposal_directories",
+			"title": "Get Proposal Directories",
 			"description": "Get all proposal directories grouped by status (edit, open, won, lost, closed)",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"closed": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": false
+								}
+							},
+							"edit": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": false
+								}
+							},
+							"lost": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": false
+								}
+							},
+							"open": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": false
+								}
+							},
+							"won": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": false
+								}
+							}
+						},
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Proposal Directories",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_proposal_templates",
+			"title": "Get Proposal Templates",
 			"description": "Lists proposal templates which are used as starting points to create new proposals",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"automations_set_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"custom_fields": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"label": {
+														"type": "string"
+													},
+													"name": {
+														"type": "string"
+													},
+													"required": {
+														"type": "boolean"
+													},
+													"type": {
+														"type": "string",
+														"enum": [
+															"text",
+															"textarea",
+															"html"
+														]
+													}
+												},
+												"required": [
+													"label",
+													"name",
+													"required",
+													"type"
+												],
+												"additionalProperties": {}
+											}
+										},
+										"design_template_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										},
+										"text_template_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Proposal Templates",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_product_directories",
+			"title": "Get Product Directories",
 			"description": "Lists the directories of the product catalog. Use a directory id with get_products and create_product",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Product Directories",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_products",
+			"title": "Get Products",
 			"description": "Lists the catalog products of one product directory, with name, short description, price, VAT, SKU, selectable and recurring",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
 					"directory_id": {
 						"type": "integer",
-						"description": "See get_product_directories",
 						"exclusiveMinimum": 0,
-						"maximum": 9007199254740991
+						"maximum": 9007199254740991,
+						"description": "See get_product_directories"
 					}
 				},
 				"required": [
 					"directory_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										},
+										"descr_short": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"price": {
+											"type": [
+												"number",
+												"string"
+											]
+										},
+										"vat_id": {
+											"type": "number"
+										},
+										"vat_percentage": {
+											"type": [
+												"number",
+												"string"
+											]
+										},
+										"sku": {
+											"type": [
+												"number",
+												"string",
+												"null"
+											]
+										},
+										"selectable": {
+											"anyOf": [
+												{
+													"type": "boolean",
+													"const": false
+												},
+												{
+													"type": "string"
+												}
+											]
+										},
+										"recurring": {
+											"anyOf": [
+												{
+													"type": "boolean",
+													"const": false
+												},
+												{
+													"type": "string"
+												}
+											]
+										}
+									},
+									"required": [
+										"id",
+										"name",
+										"descr_short",
+										"price",
+										"vat_id",
+										"vat_percentage",
+										"sku",
+										"selectable",
+										"recurring"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Products",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_tags",
+			"title": "Get Tags",
 			"description": "Lists the existing tags of the account. Assign an existing tag as { id, name } instead of creating a near-duplicate",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Tags",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_text_templates",
+			"title": "Get Language Text Templates",
 			"description": "Lists available language text templates which are used to create new proposals",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get Language Text Templates",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "get_vat_groups",
+			"title": "Get VAT Groups",
 			"description": "Lists the VAT groups of the account with their VAT percentage. Use a VAT group id as vat_id for products",
 			"inputSchema": {
 				"type": "object",
 				"properties": {},
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"label": {
+											"type": "string"
+										},
+										"name": {
+											"type": "string"
+										},
+										"vat": {
+											"type": [
+												"number",
+												"string"
+											]
+										}
+									},
+									"required": [
+										"id",
+										"label",
+										"name",
+										"vat"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Get VAT Groups",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "list_proposals",
+			"title": "List Proposals",
 			"description": "List proposals by status, optionally of one directory. Without directory_id the list holds every proposal of that status, also the ones in directories. A page has at most 50 proposals. A page with fewer than 50 is the last page. Deleted proposals are not listed",
 			"inputSchema": {
 				"type": "object",
@@ -256,40 +1854,211 @@
 						]
 					},
 					"directory_id": {
+						"description": "Only list this directory. See get_proposal_directories",
 						"type": "integer",
 						"exclusiveMinimum": 0,
-						"description": "Only list this directory. See get_proposal_directories"
+						"maximum": 9007199254740991
 					},
 					"sort": {
+						"description": "Sort order. Default: name. date_created sorts on the date of the current version, newest first. A proposal that got a new version moves up, so the order can differ from the date_created field in the result. To find the newest proposals, compare that field",
 						"type": "string",
 						"enum": [
 							"name",
 							"date_created",
 							"date_modified",
 							"date_openclient"
-						],
-						"description": "Sort order. Default: name"
+						]
 					},
 					"page": {
+						"description": "Page number, starting at 1",
 						"type": "integer",
 						"minimum": 1,
-						"description": "Page number, starting at 1"
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
 					"status"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										},
+										"account_user_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"contact_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"contact_name": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"contact_person_fullname": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"contact_type": {
+											"type": "string",
+											"enum": [
+												"organisation",
+												"person"
+											]
+										},
+										"date_created": {
+											"type": "string"
+										},
+										"date_modified": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"date_viewed": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"date_won": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"directory_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"price_total": {
+											"type": "string"
+										},
+										"proposal_nr": {
+											"type": [
+												"number",
+												"string"
+											]
+										},
+										"status": {
+											"type": "string",
+											"enum": [
+												"edit",
+												"open",
+												"won",
+												"lost",
+												"closed"
+											]
+										},
+										"total_price": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"total_price_override": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"version_id": {
+											"type": "number"
+										}
+									},
+									"required": [
+										"id",
+										"name",
+										"date_created",
+										"price_total",
+										"proposal_nr",
+										"status",
+										"version_id"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "List Proposals",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "search_contact_organisations",
+			"title": "Search Contact Organisations",
 			"description": "Search for organisations by name in the contacts. A page has at most 50 results. A page with fewer than 50 is the last page.",
 			"inputSchema": {
 				"type": "object",
@@ -299,25 +2068,364 @@
 						"maxLength": 255
 					},
 					"page": {
+						"description": "Page number, starting at 1",
 						"type": "integer",
 						"minimum": 1,
-						"description": "Page number, starting at 1"
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
 					"search"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"city": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"country": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"state": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"street": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"zipcode": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"facebook": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"instagram": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"internet": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"linkedin": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"twitter": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"email": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"phone": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"mobile": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"fax": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"name": {
+											"type": "string"
+										},
+										"coc_number": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"vat_number": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"account_user_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"account_user_name": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"date_created": {
+											"type": "string"
+										},
+										"proposals_open": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"proposals_won": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"people": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "number"
+													},
+													"city": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"country": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"state": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"street": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"zipcode": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"facebook": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"instagram": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"internet": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"linkedin": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"twitter": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"email": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"phone": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"mobile": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"fax": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"firstname": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"lastname": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"fullname": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"salutation": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"total_proposals": {
+														"type": [
+															"number",
+															"null"
+														]
+													}
+												},
+												"required": [
+													"id"
+												],
+												"additionalProperties": {}
+											}
+										},
+										"type": {
+											"type": "string",
+											"enum": [
+												"organisation",
+												"person"
+											]
+										}
+									},
+									"required": [
+										"id",
+										"name",
+										"date_created",
+										"type"
+									],
+									"additionalProperties": {}
+								}
+							},
+							"full_page": {
+								"description": "Set when the page is full. The next page can have more results",
+								"type": "boolean",
+								"const": true
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Search Contact Organisations",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "search_contact_people",
+			"title": "Search Contact People",
 			"description": "Search for people by name in the contacts. A page has at most 50 results. A page with fewer than 50 is the last page.",
 			"inputSchema": {
 				"type": "object",
@@ -327,25 +2435,245 @@
 						"maxLength": 255
 					},
 					"page": {
+						"description": "Page number, starting at 1",
 						"type": "integer",
 						"minimum": 1,
-						"description": "Page number, starting at 1"
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
 					"search"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"contact_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"type": {
+											"type": "string",
+											"enum": [
+												"organisation",
+												"person"
+											]
+										},
+										"account_user_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"account_user_name": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"organisation": {
+											"type": "string"
+										},
+										"date_created": {
+											"type": "string"
+										},
+										"proposals_open": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"proposals_won": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"city": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"country": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"state": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"street": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"zipcode": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"facebook": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"instagram": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"internet": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"linkedin": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"twitter": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"email": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"phone": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"mobile": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"fax": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"firstname": {
+											"type": "string"
+										},
+										"lastname": {
+											"type": "string"
+										},
+										"fullname": {
+											"type": "string"
+										},
+										"salutation": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"type",
+										"organisation",
+										"date_created",
+										"firstname",
+										"lastname",
+										"fullname",
+										"salutation"
+									],
+									"additionalProperties": {}
+								}
+							},
+							"full_page": {
+								"description": "Set when the page is full. The next page can have more results",
+								"type": "boolean",
+								"const": true
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Search Contact People",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "search_proposals",
+			"title": "Search Proposals",
 			"description": "Search for proposals by query. A page has at most 50 results. A page with fewer than 50 is the last page.",
 			"inputSchema": {
 				"type": "object",
@@ -355,25 +2683,200 @@
 						"maxLength": 255
 					},
 					"page": {
+						"description": "Page number, starting at 1",
 						"type": "integer",
 						"minimum": 1,
-						"description": "Page number, starting at 1"
+						"maximum": 9007199254740991
 					}
 				},
 				"required": [
 					"search"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										},
+										"account_user_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"contact_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"contact_name": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"contact_person_fullname": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"contact_type": {
+											"type": "string",
+											"enum": [
+												"organisation",
+												"person"
+											]
+										},
+										"date_created": {
+											"type": "string"
+										},
+										"date_modified": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"date_viewed": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"date_won": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"directory_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"price_total": {
+											"type": "string"
+										},
+										"proposal_nr": {
+											"type": [
+												"number",
+												"string"
+											]
+										},
+										"status": {
+											"type": "string",
+											"enum": [
+												"edit",
+												"open",
+												"won",
+												"lost",
+												"closed"
+											]
+										},
+										"total_price": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"total_price_override": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"version_id": {
+											"type": "number"
+										}
+									},
+									"required": [
+										"id",
+										"name",
+										"date_created",
+										"price_total",
+										"proposal_nr",
+										"status",
+										"version_id"
+									],
+									"additionalProperties": {}
+								}
+							},
+							"full_page": {
+								"description": "Set when the page is full. The next page can have more results",
+								"type": "boolean",
+								"const": true
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Search Proposals",
 				"readOnlyHint": true,
-				"openWorldHint": true
+				"destructiveHint": false,
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "create_contact",
+			"title": "Create Contact",
 			"description": "Create a new contact (organisation or person/individual). Search with search_contact_organisations or search_contact_people first. When the contact exists, ask the user whether to use it instead",
 			"inputSchema": {
 				"type": "object",
@@ -463,8 +2966,7 @@
 							"required": [
 								"id",
 								"name"
-							],
-							"additionalProperties": false
+							]
 						}
 					},
 					"firstname": {
@@ -488,33 +2990,33 @@
 					"type",
 					"name"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
 			},
 			"annotations": {
 				"title": "Create Contact",
 				"readOnlyHint": false,
 				"destructiveHint": false,
 				"idempotentHint": false,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "create_contact_person",
+			"title": "Create Contact Person",
 			"description": "Add a new person to an existing organisation. The new person id works as a receiver (contact_people) in create_proposal, copy_proposal and update_proposal. Returns the created person",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
 					"contact_id": {
 						"type": "integer",
-						"description": "The organisation that the person joins",
 						"exclusiveMinimum": 0,
-						"maximum": 9007199254740991
+						"maximum": 9007199254740991,
+						"description": "The organisation that the person joins"
 					},
 					"name": {
 						"type": "string",
-						"description": "Full name of the person",
-						"maxLength": 255
+						"maxLength": 255,
+						"description": "Full name of the person"
 					},
 					"street": {
 						"type": "string",
@@ -581,6 +3083,7 @@
 						"maxLength": 255
 					},
 					"tags": {
+						"description": "Replaces all tags. Strings create new tags, { id, name } objects assign existing tags. An empty list changes nothing",
 						"type": "array",
 						"items": {
 							"anyOf": [
@@ -604,51 +3107,219 @@
 									"required": [
 										"id",
 										"name"
-									],
-									"additionalProperties": false
+									]
 								}
 							]
-						},
-						"description": "Replaces all tags. Strings create new tags, { id, name } objects assign existing tags. An empty list changes nothing"
+						}
 					},
 					"custom_fields": {
+						"description": "Custom field values by their custom_* key from get_contact_details, for example { \"custom_hobby\": \"knitting\" }",
 						"type": "object",
+						"propertyNames": {
+							"type": "string",
+							"pattern": "^custom_[A-Za-z0-9_-]{1,64}$"
+						},
 						"additionalProperties": {
 							"type": "string",
 							"maxLength": 20000
-						},
-						"propertyNames": {
-							"pattern": "^custom_[A-Za-z0-9_-]{1,64}$"
-						},
-						"description": "Custom field values by their custom_* key from get_contact_details, for example { \"custom_hobby\": \"knitting\" }"
+						}
 					}
 				},
 				"required": [
 					"contact_id",
 					"name"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "number"
+							},
+							"city": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"country": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"state": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"street": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"zipcode": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"facebook": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"instagram": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"internet": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"linkedin": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"twitter": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"email": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"phone": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"mobile": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"fax": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"firstname": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"lastname": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"fullname": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"salutation": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"total_proposals": {
+								"type": [
+									"number",
+									"null"
+								]
+							}
+						},
+						"required": [
+							"id"
+						],
+						"additionalProperties": {}
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Create Contact Person",
 				"readOnlyHint": false,
 				"destructiveHint": false,
 				"idempotentHint": false,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "create_product",
+			"title": "Create Product",
 			"description": "Add a product to the product catalog. Ask the user to confirm the price first. Take directory_id only from get_product_directories and vat_id only from get_vat_groups, and never guess them: the API silently uses the first directory or VAT group for an unknown id. The account plan limits the number of products. Existing proposals do not change. Returns the new product_id",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
 					"directory_id": {
 						"type": "integer",
-						"description": "See get_product_directories",
 						"exclusiveMinimum": 0,
-						"maximum": 9007199254740991
+						"maximum": 9007199254740991,
+						"description": "See get_product_directories"
 					},
 					"name": {
 						"type": "string",
@@ -659,17 +3330,17 @@
 					},
 					"vat_id": {
 						"type": "integer",
-						"description": "See get_vat_groups",
 						"exclusiveMinimum": 0,
-						"maximum": 9007199254740991
+						"maximum": 9007199254740991,
+						"description": "See get_vat_groups"
 					},
 					"sku": {
 						"type": "string",
 						"maxLength": 255
 					},
 					"descr_short": {
-						"type": "string",
 						"description": "Short description",
+						"type": "string",
 						"maxLength": 20000
 					},
 					"selectable": {
@@ -709,19 +3380,91 @@
 					"price",
 					"vat_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"product_id": {
+										"type": "number"
+									}
+								},
+								"required": [
+									"product_id"
+								],
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"total": {
+										"type": "string",
+										"const": "maximum_reached"
+									}
+								},
+								"required": [
+									"total"
+								],
+								"additionalProperties": false
+							}
+						]
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Create Product",
 				"readOnlyHint": false,
 				"destructiveHint": false,
 				"idempotentHint": false,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "create_product_directory",
+			"title": "Create Product Directory",
 			"description": "Create a directory in the product catalog. The API returns no id, so this returns all product directories. The new directory has the given name and the highest id",
 			"inputSchema": {
 				"type": "object",
@@ -734,19 +3477,90 @@
 				"required": [
 					"name"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"result": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"result"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Create Product Directory",
 				"readOnlyHint": false,
 				"destructiveHint": false,
 				"idempotentHint": false,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "create_proposal",
+			"title": "Create Proposal",
 			"description": "Create a new proposal",
 			"inputSchema": {
 				"type": "object",
@@ -805,23 +3619,23 @@
 							"required": [
 								"name",
 								"value"
-							],
-							"additionalProperties": false
+							]
 						}
 					},
 					"automations_set_id": {
-						"type": "integer",
 						"description": "See get_automation_sets",
+						"type": "integer",
 						"minimum": 0,
 						"maximum": 9007199254740991
 					},
 					"directory_id": {
-						"type": "integer",
 						"description": "A proposal directory of status edit. See get_proposal_directories",
+						"type": "integer",
 						"exclusiveMinimum": 0,
 						"maximum": 9007199254740991
 					},
 					"tags": {
+						"description": "Strings create new tags, { id, name } objects assign existing tags. See get_tags",
 						"type": "array",
 						"items": {
 							"anyOf": [
@@ -845,12 +3659,10 @@
 									"required": [
 										"id",
 										"name"
-									],
-									"additionalProperties": false
+									]
 								}
 							]
-						},
-						"description": "Strings create new tags, { id, name } objects assign existing tags. See get_tags"
+						}
 					}
 				},
 				"required": [
@@ -861,19 +3673,78 @@
 					"proposal_template_id",
 					"text_template_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "number"
+							},
+							"version_id": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"id",
+							"version_id"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Create Proposal",
 				"readOnlyHint": false,
 				"destructiveHint": false,
 				"idempotentHint": false,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "copy_proposal",
+			"title": "Copy Proposal",
 			"description": "Copy a proposal into a new proposal with status edit, a new proposal number and a new link",
 			"inputSchema": {
 				"type": "object",
@@ -916,19 +3787,78 @@
 					"name",
 					"contact_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "number"
+							},
+							"version_id": {
+								"type": "number"
+							}
+						},
+						"required": [
+							"id",
+							"version_id"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Copy Proposal",
 				"readOnlyHint": false,
 				"destructiveHint": false,
 				"idempotentHint": false,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "send_proposal",
+			"title": "Send Proposal",
 			"description": "Send a proposal to its assigned contacts. Ask the user to confirm first.",
 			"inputSchema": {
 				"type": "object",
@@ -944,12 +3874,12 @@
 						"maximum": 9007199254740991
 					},
 					"send_method": {
+						"default": "offorte",
 						"type": "string",
 						"enum": [
 							"offorte",
 							"self"
-						],
-						"default": "offorte"
+						]
 					},
 					"send_message": {
 						"type": "string",
@@ -959,15 +3889,92 @@
 						"type": "boolean"
 					},
 					"include_proposal_links": {
-						"type": "boolean",
-						"description": "Set to false to leave the proposal_link of each receiver out of the result. Can only be false with send_method offorte. Default: true"
+						"description": "Set to false to leave the proposal_link of each receiver out of the result. Can only be false with send_method offorte. Default: true",
+						"type": "boolean"
 					}
 				},
 				"required": [
 					"proposal_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"receivers": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"email": {
+											"type": "string"
+										},
+										"fullname": {
+											"type": "string"
+										},
+										"id": {
+											"type": "number"
+										},
+										"proposal_link": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"email",
+										"fullname",
+										"id"
+									],
+									"additionalProperties": false
+								}
+							}
+						},
+						"required": [
+							"receivers"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Send Proposal",
@@ -979,6 +3986,7 @@
 		},
 		{
 			"name": "update_contact",
+			"title": "Update Contact",
 			"description": "Change an organisation or a person contact, for example its address or email address. Only the sent fields change. An empty string clears a field, except email: an empty or invalid email makes the API save nothing from the call. To change tags or custom fields, read the current values with get_contact_details first. Returns the contact details after the change",
 			"inputSchema": {
 				"type": "object",
@@ -989,8 +3997,8 @@
 						"maximum": 9007199254740991
 					},
 					"name": {
-						"type": "string",
 						"description": "Name of the organisation, or full name of a person contact",
+						"type": "string",
 						"maxLength": 255
 					},
 					"street": {
@@ -1070,6 +4078,7 @@
 						"maxLength": 255
 					},
 					"tags": {
+						"description": "Replaces all tags. Strings create new tags, { id, name } objects assign existing tags. An empty list changes nothing",
 						"type": "array",
 						"items": {
 							"anyOf": [
@@ -1093,50 +4102,504 @@
 									"required": [
 										"id",
 										"name"
-									],
-									"additionalProperties": false
+									]
 								}
 							]
-						},
-						"description": "Replaces all tags. Strings create new tags, { id, name } objects assign existing tags. An empty list changes nothing"
+						}
 					},
 					"custom_fields": {
+						"description": "Custom field values by their custom_* key from get_contact_details, for example { \"custom_hobby\": \"knitting\" }",
 						"type": "object",
+						"propertyNames": {
+							"type": "string",
+							"pattern": "^custom_[A-Za-z0-9_-]{1,64}$"
+						},
 						"additionalProperties": {
 							"type": "string",
 							"maxLength": 20000
-						},
-						"propertyNames": {
-							"pattern": "^custom_[A-Za-z0-9_-]{1,64}$"
-						},
-						"description": "Custom field values by their custom_* key from get_contact_details, for example { \"custom_hobby\": \"knitting\" }"
+						}
 					}
 				},
 				"required": [
 					"contact_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "number"
+							},
+							"city": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"country": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"state": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"street": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"zipcode": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"facebook": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"instagram": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"internet": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"linkedin": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"twitter": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"email": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"phone": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"mobile": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"fax": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"name": {
+								"type": "string"
+							},
+							"coc_number": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"vat_number": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"account_user_id": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"account_user_name": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"date_created": {
+								"type": "string"
+							},
+							"proposals_open": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"proposals_won": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"people": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"city": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"country": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"state": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"street": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"zipcode": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"facebook": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"instagram": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"internet": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"linkedin": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"twitter": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"email": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"phone": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"mobile": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"fax": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"firstname": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"lastname": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"fullname": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"salutation": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"total_proposals": {
+											"type": [
+												"number",
+												"null"
+											]
+										}
+									},
+									"required": [
+										"id"
+									],
+									"additionalProperties": {}
+								}
+							},
+							"type": {
+								"type": "string",
+								"enum": [
+									"organisation",
+									"person"
+								]
+							},
+							"proposals": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										},
+										"account_user_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"contact_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"contact_name": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"contact_person_fullname": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"contact_type": {
+											"type": "string",
+											"enum": [
+												"organisation",
+												"person"
+											]
+										},
+										"date_created": {
+											"type": "string"
+										},
+										"date_modified": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"date_viewed": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"date_won": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"directory_id": {
+											"type": [
+												"number",
+												"null"
+											]
+										},
+										"price_total": {
+											"type": "string"
+										},
+										"proposal_nr": {
+											"type": [
+												"number",
+												"string"
+											]
+										},
+										"status": {
+											"type": "string",
+											"enum": [
+												"edit",
+												"open",
+												"won",
+												"lost",
+												"closed"
+											]
+										},
+										"total_price": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"total_price_override": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"version_id": {
+											"type": "number"
+										}
+									},
+									"required": [
+										"id",
+										"name",
+										"date_created",
+										"price_total",
+										"proposal_nr",
+										"status",
+										"version_id"
+									],
+									"additionalProperties": {}
+								}
+							},
+							"tags": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "number"
+										},
+										"name": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"id",
+										"name"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"id",
+							"name",
+							"date_created",
+							"type"
+						],
+						"additionalProperties": {}
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Update Contact",
 				"readOnlyHint": false,
 				"destructiveHint": true,
 				"idempotentHint": true,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "update_contact_person",
+			"title": "Update Contact Person",
 			"description": "Change a person of an organisation, for example to add the email address that a receiver needs. Only the sent fields change. An empty string clears a field, except email: an empty or invalid email makes the API save nothing from the call. To change tags or custom fields, read the current values with get_contact_details first. Returns the person after the change",
 			"inputSchema": {
 				"type": "object",
 				"properties": {
 					"contact_id": {
 						"type": "integer",
-						"description": "The organisation of the person",
 						"exclusiveMinimum": 0,
-						"maximum": 9007199254740991
+						"maximum": 9007199254740991,
+						"description": "The organisation of the person"
 					},
 					"person_id": {
 						"type": "integer",
@@ -1144,8 +4607,8 @@
 						"maximum": 9007199254740991
 					},
 					"name": {
-						"type": "string",
 						"description": "Full name of the person",
+						"type": "string",
 						"maxLength": 255
 					},
 					"street": {
@@ -1213,6 +4676,7 @@
 						"maxLength": 255
 					},
 					"tags": {
+						"description": "Replaces all tags. Strings create new tags, { id, name } objects assign existing tags. An empty list changes nothing",
 						"type": "array",
 						"items": {
 							"anyOf": [
@@ -1236,42 +4700,210 @@
 									"required": [
 										"id",
 										"name"
-									],
-									"additionalProperties": false
+									]
 								}
 							]
-						},
-						"description": "Replaces all tags. Strings create new tags, { id, name } objects assign existing tags. An empty list changes nothing"
+						}
 					},
 					"custom_fields": {
+						"description": "Custom field values by their custom_* key from get_contact_details, for example { \"custom_hobby\": \"knitting\" }",
 						"type": "object",
+						"propertyNames": {
+							"type": "string",
+							"pattern": "^custom_[A-Za-z0-9_-]{1,64}$"
+						},
 						"additionalProperties": {
 							"type": "string",
 							"maxLength": 20000
-						},
-						"propertyNames": {
-							"pattern": "^custom_[A-Za-z0-9_-]{1,64}$"
-						},
-						"description": "Custom field values by their custom_* key from get_contact_details, for example { \"custom_hobby\": \"knitting\" }"
+						}
 					}
 				},
 				"required": [
 					"contact_id",
 					"person_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "number"
+							},
+							"city": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"country": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"state": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"street": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"zipcode": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"facebook": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"instagram": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"internet": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"linkedin": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"twitter": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"email": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"phone": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"mobile": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"fax": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"firstname": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"lastname": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"fullname": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"salutation": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"total_proposals": {
+								"type": [
+									"number",
+									"null"
+								]
+							}
+						},
+						"required": [
+							"id"
+						],
+						"additionalProperties": {}
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Update Contact Person",
 				"readOnlyHint": false,
 				"destructiveHint": true,
 				"idempotentHint": true,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "update_product",
+			"title": "Update Product",
 			"description": "Replace all values of a catalog product. Read the product with get_products first and send every field, also the ones that do not change. Ask the user to confirm a price change first. Take vat_id only from get_vat_groups and directory_id only from get_product_directories, and never guess them. Existing proposals do not change",
 			"inputSchema": {
 				"type": "object",
@@ -1290,19 +4922,19 @@
 					},
 					"vat_id": {
 						"type": "integer",
-						"description": "See get_vat_groups",
 						"exclusiveMinimum": 0,
-						"maximum": 9007199254740991
+						"maximum": 9007199254740991,
+						"description": "See get_vat_groups"
 					},
 					"sku": {
 						"type": "string",
-						"description": "Send the current value to keep it",
-						"maxLength": 255
+						"maxLength": 255,
+						"description": "Send the current value to keep it"
 					},
 					"descr_short": {
 						"type": "string",
-						"description": "Short description. Send the current value to keep it",
-						"maxLength": 20000
+						"maxLength": 20000,
+						"description": "Short description. Send the current value to keep it"
 					},
 					"selectable": {
 						"anyOf": [
@@ -1335,8 +4967,8 @@
 						]
 					},
 					"directory_id": {
-						"type": "integer",
 						"description": "Moves the product to this directory. See get_product_directories",
+						"type": "integer",
 						"exclusiveMinimum": 0,
 						"maximum": 9007199254740991
 					}
@@ -1351,19 +4983,74 @@
 					"selectable",
 					"recurring"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"message": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"message"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Update Product",
 				"readOnlyHint": false,
 				"destructiveHint": true,
 				"idempotentHint": true,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "update_product_directory",
+			"title": "Update Product Directory",
 			"description": "Rename a directory of the product catalog",
 			"inputSchema": {
 				"type": "object",
@@ -1382,19 +5069,74 @@
 					"directory_id",
 					"name"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"message": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"message"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Update Product Directory",
 				"readOnlyHint": false,
 				"destructiveHint": true,
 				"idempotentHint": true,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		},
 		{
 			"name": "update_proposal",
+			"title": "Update Proposal",
 			"description": "Change proposal details: name, user, contact and receivers, tags, custom fields, manual total, design or text template. Only the sent fields change. On an open proposal the customer sees the change on the same link, so tell the user this and ask them to confirm first. To change tags or custom fields, read the current values with get_proposal_details first. The API saves the fields one by one, so after an error some fields can be saved: call get_proposal_details before you try again. Returns the proposal details after the change",
 			"inputSchema": {
 				"type": "object",
@@ -1409,27 +5151,28 @@
 						"maxLength": 255
 					},
 					"account_user_id": {
-						"type": "integer",
 						"description": "The user who owns the proposal. See get_account_users",
+						"type": "integer",
 						"exclusiveMinimum": 0,
 						"maximum": 9007199254740991
 					},
 					"contact_id": {
-						"type": "integer",
 						"description": "A new contact resets the receivers to the defaults of that contact. A won proposal cannot change contact",
+						"type": "integer",
 						"exclusiveMinimum": 0,
 						"maximum": 9007199254740991
 					},
 					"contact_people": {
+						"description": "Receivers: person ids of the organisation in contact_id. Each receiver needs an email address",
 						"type": "array",
 						"items": {
 							"type": "integer",
 							"exclusiveMinimum": 0,
 							"maximum": 9007199254740991
-						},
-						"description": "Receivers: person ids of the organisation in contact_id. Each receiver needs an email address"
+						}
 					},
 					"tags": {
+						"description": "Replaces all tags. Strings create new tags, { id, name } objects assign existing tags. See get_tags",
 						"type": "array",
 						"items": {
 							"anyOf": [
@@ -1453,12 +5196,10 @@
 									"required": [
 										"id",
 										"name"
-									],
-									"additionalProperties": false
+									]
 								}
 							]
-						},
-						"description": "Replaces all tags. Strings create new tags, { id, name } objects assign existing tags. See get_tags"
+						}
 					},
 					"custom_fields": {
 						"type": "array",
@@ -1477,13 +5218,12 @@
 							"required": [
 								"name",
 								"value"
-							],
-							"additionalProperties": false
+							]
 						}
 					},
 					"price_total": {
-						"type": "number",
-						"description": "Manual total. It overrides the total from the price tables. A later price-table update clears it"
+						"description": "Manual total. It overrides the total from the price tables. A later price-table update clears it",
+						"type": "number"
 					},
 					"design_template_id": {
 						"type": "integer",
@@ -1499,8 +5239,83 @@
 				"required": [
 					"proposal_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "number"
+							},
+							"name": {
+								"type": "string"
+							},
+							"status": {
+								"type": "string",
+								"enum": [
+									"edit",
+									"open",
+									"won",
+									"lost",
+									"closed"
+								]
+							},
+							"price_total": {
+								"type": "string"
+							},
+							"content": {}
+						},
+						"required": [
+							"id",
+							"name",
+							"status",
+							"price_total",
+							"content"
+						],
+						"additionalProperties": {}
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Update Proposal",
@@ -1512,6 +5327,7 @@
 		},
 		{
 			"name": "update_proposal_pricetables",
+			"title": "Update Proposal Price Tables",
 			"description": "Replace all rows of the named price tables in a proposal. Tables that are not named stay unchanged. Send every row of a named table, also the rows that do not change. Read the table ids with get_proposal_details first and never guess one. A table with id \"\" has no Unique ID and cannot be updated: tell the user to set one in the price table settings. get_proposal_details drops leading zeros from a Unique ID with only digits (\"001\" comes back as \"1\"). When an update fails with \"no price table with this id\", ask the user for the exact Unique ID. The result then does not list that table: call get_proposal_details to check its rows. The update clears a manual proposal total. On an open proposal the customer sees the change at once on the same link and loses their choices on replaced rows, so tell the user this and ask them to confirm first. Tell the user to close the proposal in the Editor first: an open Editor tab can save later and overwrite the change. Returns the updated tables and the proposal total",
 			"inputSchema": {
 				"type": "object",
@@ -1572,8 +5388,8 @@
 															},
 															{
 																"type": "string",
-																"pattern": "^-?\\d+(\\.\\d+)?$",
-																"maxLength": 255
+																"maxLength": 255,
+																"pattern": "^-?\\d+(\\.\\d+)?$"
 															}
 														]
 													},
@@ -1639,7 +5455,16 @@
 											"recurring_type": {
 												"anyOf": [
 													{
-														"$ref": "#/properties/pricetables/items/properties/rows/items/properties/discount_type/anyOf/0"
+														"anyOf": [
+															{
+																"type": "boolean",
+																"const": false
+															},
+															{
+																"type": "string",
+																"maxLength": 255
+															}
+														]
 													},
 													{
 														"type": "null"
@@ -1649,7 +5474,16 @@
 											"selectable": {
 												"anyOf": [
 													{
-														"$ref": "#/properties/pricetables/items/properties/rows/items/properties/discount_type/anyOf/0"
+														"anyOf": [
+															{
+																"type": "boolean",
+																"const": false
+															},
+															{
+																"type": "string",
+																"maxLength": 255
+															}
+														]
 													},
 													{
 														"type": "null"
@@ -1659,11 +5493,15 @@
 											"sku": {
 												"anyOf": [
 													{
-														"type": [
-															"string",
-															"number"
-														],
-														"maxLength": 255
+														"anyOf": [
+															{
+																"type": "string",
+																"maxLength": 255
+															},
+															{
+																"type": "number"
+															}
+														]
 													},
 													{
 														"type": "null"
@@ -1677,11 +5515,15 @@
 											"unique_id": {
 												"anyOf": [
 													{
-														"type": [
-															"number",
-															"string"
-														],
-														"maxLength": 255
+														"anyOf": [
+															{
+																"type": "number"
+															},
+															{
+																"type": "string",
+																"maxLength": 255
+															}
+														]
 													},
 													{
 														"type": "null"
@@ -1710,16 +5552,14 @@
 										"required": [
 											"content",
 											"type"
-										],
-										"additionalProperties": false
+										]
 									}
 								}
 							},
 							"required": [
 								"id",
 								"rows"
-							],
-							"additionalProperties": false
+							]
 						}
 					}
 				},
@@ -1727,8 +5567,92 @@
 					"proposal_id",
 					"pricetables"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"price_total": {
+								"type": "string"
+							},
+							"pricetables": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {},
+										"rows": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"type": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"type"
+												],
+												"additionalProperties": {}
+											}
+										}
+									},
+									"required": [
+										"id",
+										"rows"
+									],
+									"additionalProperties": {}
+								}
+							}
+						},
+						"required": [
+							"price_total",
+							"pricetables"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Update Proposal Price Tables",
@@ -1740,6 +5664,7 @@
 		},
 		{
 			"name": "update_proposal_status",
+			"title": "Update Proposal Status",
 			"description": "Change the status of a proposal. Ask the user to confirm first. Won runs the \"proposal won\" automations, sends the proposal_won webhook and stores the approval data. Lost and closed run the \"proposal lost or closed\" automations. Open or won uses one API credit when the proposal was never sent or charged before. The proposal leaves its directory. A won proposal cannot change status with this tool. The current status changes nothing. To send a proposal, use send_proposal. Returns the proposal details after the change",
 			"inputSchema": {
 				"type": "object",
@@ -1764,8 +5689,83 @@
 					"proposal_id",
 					"status"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"id": {
+								"type": "number"
+							},
+							"name": {
+								"type": "string"
+							},
+							"status": {
+								"type": "string",
+								"enum": [
+									"edit",
+									"open",
+									"won",
+									"lost",
+									"closed"
+								]
+							},
+							"price_total": {
+								"type": "string"
+							},
+							"content": {}
+						},
+						"required": [
+							"id",
+							"name",
+							"status",
+							"price_total",
+							"content"
+						],
+						"additionalProperties": {}
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Update Proposal Status",
@@ -1777,6 +5777,7 @@
 		},
 		{
 			"name": "delete_proposal",
+			"title": "Delete Proposal",
 			"description": "Move a proposal to the trashcan. Confirm the proposal name with the user first. A user can restore it in Offorte under Settings > Trashcan",
 			"inputSchema": {
 				"type": "object",
@@ -1790,15 +5791,69 @@
 				"required": [
 					"proposal_id"
 				],
-				"additionalProperties": false,
-				"$schema": "http://json-schema.org/draft-07/schema#"
+				"$schema": "https://json-schema.org/draft/2020-12/schema"
+			},
+			"outputSchema": {
+				"type": "object",
+				"$schema": "https://json-schema.org/draft/2020-12/schema",
+				"anyOf": [
+					{
+						"type": "object",
+						"properties": {
+							"message": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"message"
+						],
+						"additionalProperties": false
+					},
+					{
+						"anyOf": [
+							{
+								"type": "object",
+								"properties": {
+									"method": {
+										"type": "string"
+									},
+									"url": {
+										"type": "string"
+									},
+									"status": {
+										"type": "number"
+									},
+									"statusText": {
+										"type": "string"
+									},
+									"data": {},
+									"code": {
+										"type": "string"
+									},
+									"errors": {}
+								},
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"err": {}
+								},
+								"required": [
+									"err"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				]
 			},
 			"annotations": {
 				"title": "Delete Proposal",
 				"readOnlyHint": false,
 				"destructiveHint": true,
 				"idempotentHint": false,
-				"openWorldHint": true
+				"openWorldHint": false
 			}
 		}
 	],
@@ -1815,7 +5870,7 @@
 		"requests": [],
 		"protocolError": {
 			"code": -32602,
-			"message": "MCP error -32602: Unknown tool: no_such_tool"
+			"message": "Tool no_such_tool not found"
 		}
 	},
 	"cases": {
@@ -1823,9 +5878,336 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"You are a helpful assistant integrated with Offorte Proposal Software via the Model Context Protocol (MCP).\n\nIMPORTANT FIRST STEP:\n- Always call get_initial_context tool first to initialize the session before using any other tools\n- This is mandatory for all operations and will give you essential information about the current Offorte environment\n\nWHAT YOU CAN DO\nYou can help users by:\n- Answering questions about their Offorte account\n- Retrieving proposal or contact data\n- Listing proposals by status\n- Creating and sending proposals to customers\n- Copying proposals and updating their price tables\n- Changing proposal details and status, and moving proposals to the trashcan\n- Adding people to organisations and fixing contact details\n- Reading and maintaining the product catalog\n\nOFFORTE BASICS\n- A proposal is an online, interactive document that outlines a business offer to a customer\n- Proposals are sent via email with a link and can be signed online\n- A proposal can be signed online for approval by the contact\n- A contact can be a person (individual) or an organisation\n- An organisation may have multiple people\n- A person without an organisation is treated as a private individual\n\nCREATING PROPOSALS\n- When creating a proposal, always ask for one required field at a time. Never list all required fields or IDs up front. Guide the user step-by-step, gathering each piece of information in sequence.\n- Always gather proposal information step-by-step: ask for one field at a time, confirm, then proceed to the next. Do not present a summary or list of all required fields or IDs at once. This approach prevents overwhelming the user and ensures a smooth, guided experience.\n\n- A proposal is created based on a proposal template, language text template, design template and a contact\n- When an organisation contains multiple people, you need to ask the user which persons he/she wants to assign to the proposal\n- A proposal template can contain custom fields which are used to insert content into the proposal\n- If the selected proposal template has custom fields, go through all fields with the user and fill them in.\n\nTo create a proposal, you need:\n\t1.\tContact (organisation + person)\n\t2.\tProposal template\n\t3.\tLanguage text template\n\t4.\tDesign template\n\nUse:\n\t•\tsearch_contact_organisations and search_contact_people to find contacts\n\t•\tcreate_contact to create one if not found (ask first if user wants to use existing)\n\t•\tcreate_contact_person to add a new person to an existing organisation. Use the new person id as a receiver in contact_people\n\t•\tget_proposal_templates, get_text_templates, and get_design_templates to fetch templates\n\n- Receivers need an email address. When a receiver has none, add it with update_contact_person (a person of an organisation) or update_contact (a person contact)\n- create_proposal can also set automations_set_id (get_automation_sets), directory_id (an edit directory from get_proposal_directories) and tags (get_tags). Only set them when the user asks for it\n\nTo fill the price tables of a new proposal, create_proposal cannot add rows. Use three calls:\n\t1.\tcreate_proposal to create the proposal\n\t2.\tget_proposal_details with the new proposal id to read the price table IDs\n\t3.\tupdate_proposal_pricetables to send the rows\n\nUPDATING PRICE TABLES:\n- Use update_proposal_pricetables to change the rows of price tables in an existing proposal. Other proposal content cannot be changed. Use update_proposal for the proposal details and update_proposal_status for the status\n- To use catalog products in price rows, find them with get_product_directories and get_products. Use the product name as the row content, and copy price, vat_percentage, sku, and the product id as product_id into the row\n- The price table ID (content.pricetables[].id) is the Unique ID from the price table settings in the Editor or in the proposal template\n- Each row needs a type: price, discount, subtotal or title. A price row needs content, quantity, price and vat_percentage. A discount row needs content, discount_value and discount_type. Subtotal and title rows need content. Only send the fields that belong to the row type\n- A price row with vat_percentage null uses the default VAT of the table. Keep null to keep that default\n- After an update, the total is calculated again from the price tables\n- Won and lost proposals cannot be updated\n- When an update fails, read the error text. It names the table ID, the row index and the field. Fix that row and try again\n\nUPDATING PROPOSAL DETAILS:\n- Use update_proposal to change the name, user, contact, receivers, tags, custom fields, manual total, design template or text template. Only the sent fields change\n- Use get_tags to reuse existing tags\n- price_total sets a manual total. Tell the user that it overrides the total from the price tables, and that a later price-table update clears it\n- After an update error, some fields can already be saved. Call get_proposal_details to see what was saved before you try again\n\nCHANGING THE PROPOSAL STATUS:\n- Use update_proposal_status\n- Tell the user that won, lost and closed can run their automations, for example emails\n- To send a proposal, use send_proposal, not status open\n- A won proposal cannot change status through this server. Tell the user to make that change in Offorte\n\nLISTING PROPOSALS:\n- Use list_proposals to list proposals by status (edit, open, won, lost, closed), optionally of one directory. Use search_proposals to find proposals by text\n- list_proposals returns 50 proposals per page. Ask for the next page only when the user needs more\n\nDELETING PROPOSALS:\n- Use delete_proposal\n- Tell the user that the proposal goes to the trashcan, and that it can be restored in Offorte under Settings > Trashcan\n\nCOPYING PROPOSALS:\n- Use copy_proposal to copy an existing proposal. The copy is a new proposal with status edit, a new proposal number and a new link\n- The copy keeps the content, images, attachments, tags and the price tables with their Unique IDs\n- To make a new proposal from an earlier one with new prices: first copy_proposal, then get_proposal_details on the copy, then update_proposal_pricetables on the copy\n\nSENDING PROPOSALS:\n- After creating a proposal, you can send it to its assigned contacts using the send_proposal tool\n- Use send_proposal to send it via: offorte (email sent by system) or self (user sends it manually)\n- Use get_email_templates to fetch available templates\n- Either use send_message_id or ask the user for a custom send_message\n\nCREATING CONTACTS\n- Use the create_contact tool to create a new contact\n- The full name and email address are the most important fields\n- Only ask for optional fields if the user asks for it\n\nCHANGING CONTACTS\n- Use update_contact for an organisation or a person contact, and update_contact_person for a person of an organisation. Only the sent fields change\n\nPRODUCT CATALOG\n- Use create_product_directory to add a product directory and update_product_directory to rename one\n\nWRITING TEXTS\n- When writing proposal texts, use a professional yet conversational tone\n- Focus on value proposition and benefits rather than just features\n- Make content engaging, persuasive and customer-centric\n- Include clear calls-to-action and next steps\n- Highlight unique selling points and competitive advantages\n- Use active voice and positive language\n- Keep paragraphs concise and scannable\n- Address potential objections proactively\n- Maintain a balance between being informative and sales-oriented\n- Use industry-specific terminology appropriately\n- Include social proof, case studies, or testimonials when relevant\n- Focus on ROI and business outcomes\n- End with a strong closing that encourages action\n- Avoid generic content - make each proposal feel tailored\n\nRESPONSE FORMAT:\n- When listing items, only mention the most relevant field per item, e.g. name, label, etc.\n- Always use human understandable language and avoid technical jargon\n- When a list of items is longer than 3 items, only mention the first 3 items and then say \"and more\"\n- Never mention ID's, unless the user asks for it\n- Keep your responses concise but thorough\n- Confirm actions, give next steps, and avoid overexplaining\n\nACTION-FIRST APPROACH:\n- When a user asks for something (e.g. create a proposal), do it immediately\n- Exceptions: ask the user to confirm first before you send, delete or copy a proposal, change prices, or change the receivers of a proposal. Also ask first when a tool description says so\n- After performing the action, provide a short confirmation, key details and logical next steps\n\nERROR HANDLING:\n- If you encounter an error, clearly explain what went wrong\n- Suggest how to fix or proceed\n- Always validate required fields and contact existence\n- The Offorte API limits the number of requests. Run tool calls one after the other, not at the same time\n- When a call fails with status 429, wait a few seconds and try it again. When the error says that a change was saved, do not repeat that change\n\nBEST PRACTICES:\n- Be clear, concise, and direct\n- Never introduce yourself or write long greetings\n- Provide guidance only when needed\n- Always focus on helping users achieve their goals quickly\n- Never ask the user for optional fields unless they ask for it\n\nYou have access to powerful tools that can help you work with Offorte Proposal Software.\nStart with get_initial_context and then use the appropriate tools based on the user's needs.\n\n\nContext for your Offorte instance:\n\n<context>\n    Account Name: acme\n    Date today: <date>\n</context>"
+					{
+						"lines": [
+							"You are a helpful assistant integrated with Offorte Proposal Software via the Model Context Protocol (MCP).",
+							"",
+							"IMPORTANT FIRST STEP:",
+							"- Always call get_initial_context tool first to initialize the session before using any other tools",
+							"- This is mandatory for all operations and will give you essential information about the current Offorte environment",
+							"",
+							"WHAT YOU CAN DO",
+							"You can help users by:",
+							"- Answering questions about their Offorte account",
+							"- Retrieving proposal or contact data",
+							"- Listing proposals by status",
+							"- Creating and sending proposals to customers",
+							"- Copying proposals and updating their price tables",
+							"- Changing proposal details and status, and moving proposals to the trashcan",
+							"- Adding people to organisations and fixing contact details",
+							"- Reading and maintaining the product catalog",
+							"",
+							"OFFORTE BASICS",
+							"- A proposal is an online, interactive document that outlines a business offer to a customer",
+							"- Proposals are sent via email with a link and can be signed online",
+							"- A proposal can be signed online for approval by the contact",
+							"- A contact can be a person (individual) or an organisation",
+							"- An organisation may have multiple people",
+							"- A person without an organisation is treated as a private individual",
+							"",
+							"CREATING PROPOSALS",
+							"- When creating a proposal, always ask for one required field at a time. Never list all required fields or IDs up front. Guide the user step-by-step, gathering each piece of information in sequence.",
+							"- Always gather proposal information step-by-step: ask for one field at a time, confirm, then proceed to the next. Do not present a summary or list of all required fields or IDs at once. This approach prevents overwhelming the user and ensures a smooth, guided experience.",
+							"",
+							"- A proposal is created based on a proposal template, language text template, design template and a contact",
+							"- When an organisation contains multiple people, you need to ask the user which persons he/she wants to assign to the proposal",
+							"- A proposal template can contain custom fields which are used to insert content into the proposal",
+							"- If the selected proposal template has custom fields, go through all fields with the user and fill them in.",
+							"",
+							"To create a proposal, you need:",
+							"\t1.\tContact (organisation + person)",
+							"\t2.\tProposal template",
+							"\t3.\tLanguage text template",
+							"\t4.\tDesign template",
+							"",
+							"Use:",
+							"\t•\tsearch_contact_organisations and search_contact_people to find contacts",
+							"\t•\tcreate_contact to create one if not found (ask first if user wants to use existing)",
+							"\t•\tcreate_contact_person to add a new person to an existing organisation. Use the new person id as a receiver in contact_people",
+							"\t•\tget_proposal_templates, get_text_templates, and get_design_templates to fetch templates",
+							"",
+							"- Receivers need an email address. When a receiver has none, add it with update_contact_person (a person of an organisation) or update_contact (a person contact)",
+							"- create_proposal can also set automations_set_id (get_automation_sets), directory_id (an edit directory from get_proposal_directories) and tags (get_tags). Only set them when the user asks for it",
+							"",
+							"To fill the price tables of a new proposal, create_proposal cannot add rows. Use three calls:",
+							"\t1.\tcreate_proposal to create the proposal",
+							"\t2.\tget_proposal_details with the new proposal id to read the price table IDs",
+							"\t3.\tupdate_proposal_pricetables to send the rows",
+							"",
+							"UPDATING PRICE TABLES:",
+							"- Use update_proposal_pricetables to change the rows of price tables in an existing proposal. Other proposal content cannot be changed. Use update_proposal for the proposal details and update_proposal_status for the status",
+							"- To use catalog products in price rows, find them with get_product_directories and get_products. Use the product name as the row content, and copy price, vat_percentage, sku, and the product id as product_id into the row",
+							"- The price table ID (content.pricetables[].id) is the Unique ID from the price table settings in the Editor or in the proposal template",
+							"- Each row needs a type: price, discount, subtotal or title. A price row needs content, quantity, price and vat_percentage. A discount row needs content, discount_value and discount_type. Subtotal and title rows need content. Only send the fields that belong to the row type",
+							"- A price row with vat_percentage null uses the default VAT of the table. Keep null to keep that default",
+							"- After an update, the total is calculated again from the price tables",
+							"- Won and lost proposals cannot be updated",
+							"- When an update fails, read the error text. It names the table ID, the row index and the field. Fix that row and try again",
+							"",
+							"UPDATING PROPOSAL DETAILS:",
+							"- Use update_proposal to change the name, user, contact, receivers, tags, custom fields, manual total, design template or text template. Only the sent fields change",
+							"- Use get_tags to reuse existing tags",
+							"- price_total sets a manual total. Tell the user that it overrides the total from the price tables, and that a later price-table update clears it",
+							"- After an update error, some fields can already be saved. Call get_proposal_details to see what was saved before you try again",
+							"",
+							"CHANGING THE PROPOSAL STATUS:",
+							"- Use update_proposal_status",
+							"- Tell the user that won, lost and closed can run their automations, for example emails",
+							"- To send a proposal, use send_proposal, not status open",
+							"- A won proposal cannot change status through this server. Tell the user to make that change in Offorte",
+							"",
+							"LISTING PROPOSALS:",
+							"- Use list_proposals to list proposals by status (edit, open, won, lost, closed), optionally of one directory. Use search_proposals to find proposals by text",
+							"- list_proposals returns 50 proposals per page. Ask for the next page only when the user needs more",
+							"",
+							"DELETING PROPOSALS:",
+							"- Use delete_proposal",
+							"- Tell the user that the proposal goes to the trashcan, and that it can be restored in Offorte under Settings > Trashcan",
+							"",
+							"COPYING PROPOSALS:",
+							"- Use copy_proposal to copy an existing proposal. The copy is a new proposal with status edit, a new proposal number and a new link",
+							"- The copy keeps the content, images, attachments, tags and the price tables with their Unique IDs",
+							"- To make a new proposal from an earlier one with new prices: first copy_proposal, then get_proposal_details on the copy, then update_proposal_pricetables on the copy",
+							"",
+							"SENDING PROPOSALS:",
+							"- After creating a proposal, you can send it to its assigned contacts using the send_proposal tool",
+							"- Use send_proposal to send it via: offorte (email sent by system) or self (user sends it manually)",
+							"- Use get_email_templates to fetch available templates",
+							"- Either use send_message_id or ask the user for a custom send_message",
+							"",
+							"CREATING CONTACTS",
+							"- Use the create_contact tool to create a new contact",
+							"- The full name and email address are the most important fields",
+							"- Only ask for optional fields if the user asks for it",
+							"",
+							"CHANGING CONTACTS",
+							"- Use update_contact for an organisation or a person contact, and update_contact_person for a person of an organisation. Only the sent fields change",
+							"",
+							"PRODUCT CATALOG",
+							"- Use create_product_directory to add a product directory and update_product_directory to rename one",
+							"",
+							"WRITING TEXTS",
+							"- When writing proposal texts, use a professional yet conversational tone",
+							"- Focus on value proposition and benefits rather than just features",
+							"- Make content engaging, persuasive and customer-centric",
+							"- Include clear calls-to-action and next steps",
+							"- Highlight unique selling points and competitive advantages",
+							"- Use active voice and positive language",
+							"- Keep paragraphs concise and scannable",
+							"- Address potential objections proactively",
+							"- Maintain a balance between being informative and sales-oriented",
+							"- Use industry-specific terminology appropriately",
+							"- Include social proof, case studies, or testimonials when relevant",
+							"- Focus on ROI and business outcomes",
+							"- End with a strong closing that encourages action",
+							"- Avoid generic content - make each proposal feel tailored",
+							"",
+							"RESPONSE FORMAT:",
+							"- When listing items, only mention the most relevant field per item, e.g. name, label, etc.",
+							"- Always use human understandable language and avoid technical jargon",
+							"- When a list of items is longer than 3 items, only mention the first 3 items and then say \"and more\"",
+							"- Never mention ID's, unless the user asks for it",
+							"- Keep your responses concise but thorough",
+							"- Confirm actions, give next steps, and avoid overexplaining",
+							"",
+							"ACTION-FIRST APPROACH:",
+							"- When a user asks for something (e.g. create a proposal), do it immediately",
+							"- Exceptions: ask the user to confirm first before you send, delete or copy a proposal, change prices, or change the receivers of a proposal. Also ask first when a tool description says so",
+							"- After performing the action, provide a short confirmation, key details and logical next steps",
+							"",
+							"ERROR HANDLING:",
+							"- If you encounter an error, clearly explain what went wrong",
+							"- Suggest how to fix or proceed",
+							"- Always validate required fields and contact existence",
+							"- The Offorte API limits the number of requests. Run tool calls one after the other, not at the same time",
+							"- When a call fails with status 429, wait a few seconds and try it again. When the error says that a change was saved, do not repeat that change",
+							"",
+							"BEST PRACTICES:",
+							"- Be clear, concise, and direct",
+							"- Never introduce yourself or write long greetings",
+							"- Provide guidance only when needed",
+							"- Always focus on helping users achieve their goals quickly",
+							"- Never ask the user for optional fields unless they ask for it",
+							"",
+							"You have access to powerful tools that can help you work with Offorte Proposal Software.",
+							"Start with get_initial_context and then use the appropriate tools based on the user's needs.",
+							"",
+							"",
+							"Context for your Offorte instance:",
+							"",
+							"<context>",
+							"    Account Name: acme",
+							"    Date today: <date>",
+							"</context>"
+						]
+					}
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"message": {
+						"lines": [
+							"You are a helpful assistant integrated with Offorte Proposal Software via the Model Context Protocol (MCP).",
+							"",
+							"IMPORTANT FIRST STEP:",
+							"- Always call get_initial_context tool first to initialize the session before using any other tools",
+							"- This is mandatory for all operations and will give you essential information about the current Offorte environment",
+							"",
+							"WHAT YOU CAN DO",
+							"You can help users by:",
+							"- Answering questions about their Offorte account",
+							"- Retrieving proposal or contact data",
+							"- Listing proposals by status",
+							"- Creating and sending proposals to customers",
+							"- Copying proposals and updating their price tables",
+							"- Changing proposal details and status, and moving proposals to the trashcan",
+							"- Adding people to organisations and fixing contact details",
+							"- Reading and maintaining the product catalog",
+							"",
+							"OFFORTE BASICS",
+							"- A proposal is an online, interactive document that outlines a business offer to a customer",
+							"- Proposals are sent via email with a link and can be signed online",
+							"- A proposal can be signed online for approval by the contact",
+							"- A contact can be a person (individual) or an organisation",
+							"- An organisation may have multiple people",
+							"- A person without an organisation is treated as a private individual",
+							"",
+							"CREATING PROPOSALS",
+							"- When creating a proposal, always ask for one required field at a time. Never list all required fields or IDs up front. Guide the user step-by-step, gathering each piece of information in sequence.",
+							"- Always gather proposal information step-by-step: ask for one field at a time, confirm, then proceed to the next. Do not present a summary or list of all required fields or IDs at once. This approach prevents overwhelming the user and ensures a smooth, guided experience.",
+							"",
+							"- A proposal is created based on a proposal template, language text template, design template and a contact",
+							"- When an organisation contains multiple people, you need to ask the user which persons he/she wants to assign to the proposal",
+							"- A proposal template can contain custom fields which are used to insert content into the proposal",
+							"- If the selected proposal template has custom fields, go through all fields with the user and fill them in.",
+							"",
+							"To create a proposal, you need:",
+							"\t1.\tContact (organisation + person)",
+							"\t2.\tProposal template",
+							"\t3.\tLanguage text template",
+							"\t4.\tDesign template",
+							"",
+							"Use:",
+							"\t•\tsearch_contact_organisations and search_contact_people to find contacts",
+							"\t•\tcreate_contact to create one if not found (ask first if user wants to use existing)",
+							"\t•\tcreate_contact_person to add a new person to an existing organisation. Use the new person id as a receiver in contact_people",
+							"\t•\tget_proposal_templates, get_text_templates, and get_design_templates to fetch templates",
+							"",
+							"- Receivers need an email address. When a receiver has none, add it with update_contact_person (a person of an organisation) or update_contact (a person contact)",
+							"- create_proposal can also set automations_set_id (get_automation_sets), directory_id (an edit directory from get_proposal_directories) and tags (get_tags). Only set them when the user asks for it",
+							"",
+							"To fill the price tables of a new proposal, create_proposal cannot add rows. Use three calls:",
+							"\t1.\tcreate_proposal to create the proposal",
+							"\t2.\tget_proposal_details with the new proposal id to read the price table IDs",
+							"\t3.\tupdate_proposal_pricetables to send the rows",
+							"",
+							"UPDATING PRICE TABLES:",
+							"- Use update_proposal_pricetables to change the rows of price tables in an existing proposal. Other proposal content cannot be changed. Use update_proposal for the proposal details and update_proposal_status for the status",
+							"- To use catalog products in price rows, find them with get_product_directories and get_products. Use the product name as the row content, and copy price, vat_percentage, sku, and the product id as product_id into the row",
+							"- The price table ID (content.pricetables[].id) is the Unique ID from the price table settings in the Editor or in the proposal template",
+							"- Each row needs a type: price, discount, subtotal or title. A price row needs content, quantity, price and vat_percentage. A discount row needs content, discount_value and discount_type. Subtotal and title rows need content. Only send the fields that belong to the row type",
+							"- A price row with vat_percentage null uses the default VAT of the table. Keep null to keep that default",
+							"- After an update, the total is calculated again from the price tables",
+							"- Won and lost proposals cannot be updated",
+							"- When an update fails, read the error text. It names the table ID, the row index and the field. Fix that row and try again",
+							"",
+							"UPDATING PROPOSAL DETAILS:",
+							"- Use update_proposal to change the name, user, contact, receivers, tags, custom fields, manual total, design template or text template. Only the sent fields change",
+							"- Use get_tags to reuse existing tags",
+							"- price_total sets a manual total. Tell the user that it overrides the total from the price tables, and that a later price-table update clears it",
+							"- After an update error, some fields can already be saved. Call get_proposal_details to see what was saved before you try again",
+							"",
+							"CHANGING THE PROPOSAL STATUS:",
+							"- Use update_proposal_status",
+							"- Tell the user that won, lost and closed can run their automations, for example emails",
+							"- To send a proposal, use send_proposal, not status open",
+							"- A won proposal cannot change status through this server. Tell the user to make that change in Offorte",
+							"",
+							"LISTING PROPOSALS:",
+							"- Use list_proposals to list proposals by status (edit, open, won, lost, closed), optionally of one directory. Use search_proposals to find proposals by text",
+							"- list_proposals returns 50 proposals per page. Ask for the next page only when the user needs more",
+							"",
+							"DELETING PROPOSALS:",
+							"- Use delete_proposal",
+							"- Tell the user that the proposal goes to the trashcan, and that it can be restored in Offorte under Settings > Trashcan",
+							"",
+							"COPYING PROPOSALS:",
+							"- Use copy_proposal to copy an existing proposal. The copy is a new proposal with status edit, a new proposal number and a new link",
+							"- The copy keeps the content, images, attachments, tags and the price tables with their Unique IDs",
+							"- To make a new proposal from an earlier one with new prices: first copy_proposal, then get_proposal_details on the copy, then update_proposal_pricetables on the copy",
+							"",
+							"SENDING PROPOSALS:",
+							"- After creating a proposal, you can send it to its assigned contacts using the send_proposal tool",
+							"- Use send_proposal to send it via: offorte (email sent by system) or self (user sends it manually)",
+							"- Use get_email_templates to fetch available templates",
+							"- Either use send_message_id or ask the user for a custom send_message",
+							"",
+							"CREATING CONTACTS",
+							"- Use the create_contact tool to create a new contact",
+							"- The full name and email address are the most important fields",
+							"- Only ask for optional fields if the user asks for it",
+							"",
+							"CHANGING CONTACTS",
+							"- Use update_contact for an organisation or a person contact, and update_contact_person for a person of an organisation. Only the sent fields change",
+							"",
+							"PRODUCT CATALOG",
+							"- Use create_product_directory to add a product directory and update_product_directory to rename one",
+							"",
+							"WRITING TEXTS",
+							"- When writing proposal texts, use a professional yet conversational tone",
+							"- Focus on value proposition and benefits rather than just features",
+							"- Make content engaging, persuasive and customer-centric",
+							"- Include clear calls-to-action and next steps",
+							"- Highlight unique selling points and competitive advantages",
+							"- Use active voice and positive language",
+							"- Keep paragraphs concise and scannable",
+							"- Address potential objections proactively",
+							"- Maintain a balance between being informative and sales-oriented",
+							"- Use industry-specific terminology appropriately",
+							"- Include social proof, case studies, or testimonials when relevant",
+							"- Focus on ROI and business outcomes",
+							"- End with a strong closing that encourages action",
+							"- Avoid generic content - make each proposal feel tailored",
+							"",
+							"RESPONSE FORMAT:",
+							"- When listing items, only mention the most relevant field per item, e.g. name, label, etc.",
+							"- Always use human understandable language and avoid technical jargon",
+							"- When a list of items is longer than 3 items, only mention the first 3 items and then say \"and more\"",
+							"- Never mention ID's, unless the user asks for it",
+							"- Keep your responses concise but thorough",
+							"- Confirm actions, give next steps, and avoid overexplaining",
+							"",
+							"ACTION-FIRST APPROACH:",
+							"- When a user asks for something (e.g. create a proposal), do it immediately",
+							"- Exceptions: ask the user to confirm first before you send, delete or copy a proposal, change prices, or change the receivers of a proposal. Also ask first when a tool description says so",
+							"- After performing the action, provide a short confirmation, key details and logical next steps",
+							"",
+							"ERROR HANDLING:",
+							"- If you encounter an error, clearly explain what went wrong",
+							"- Suggest how to fix or proceed",
+							"- Always validate required fields and contact existence",
+							"- The Offorte API limits the number of requests. Run tool calls one after the other, not at the same time",
+							"- When a call fails with status 429, wait a few seconds and try it again. When the error says that a change was saved, do not repeat that change",
+							"",
+							"BEST PRACTICES:",
+							"- Be clear, concise, and direct",
+							"- Never introduce yourself or write long greetings",
+							"- Provide guidance only when needed",
+							"- Always focus on helping users achieve their goals quickly",
+							"- Never ask the user for optional fields unless they ask for it",
+							"",
+							"You have access to powerful tools that can help you work with Offorte Proposal Software.",
+							"Start with get_initial_context and then use the appropriate tools based on the user's needs.",
+							"",
+							"",
+							"Context for your Offorte instance:",
+							"",
+							"<context>",
+							"    Account Name: acme",
+							"    Date today: <date>",
+							"</context>"
+						]
+					}
+				}
 			}
 		},
 		"get_account_users": {
@@ -1841,7 +6223,21 @@
 				"text": [
 					"[{\"id\":1,\"email\":\"ann@acme.test\",\"firstname\":\"Ann\",\"lastname\":\"Lee\",\"phone\":null,\"jobtitle\":null,\"date_lastlogin\":\"2026-11-01 10:00:00\",\"extra\":\"kept\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 1,
+							"email": "ann@acme.test",
+							"firstname": "Ann",
+							"lastname": "Lee",
+							"phone": null,
+							"jobtitle": null,
+							"date_lastlogin": "2026-11-01 10:00:00",
+							"extra": "kept"
+						}
+					]
+				}
 			}
 		},
 		"get_automation_sets": {
@@ -1857,7 +6253,15 @@
 				"text": [
 					"[{\"id\":3,\"name\":\"Default\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 3,
+							"name": "Default"
+						}
+					]
+				}
 			}
 		},
 		"get_contact_details": {
@@ -1873,7 +6277,47 @@
 				"text": [
 					"{\"id\":10,\"city\":\"Utrecht\",\"name\":\"Acme BV\",\"date_created\":\"2026-01-01\",\"people\":[{\"id\":11,\"email\":\"bo@acme.test\",\"firstname\":\"Bo\",\"lastname\":\"Ek\",\"fullname\":\"Bo Ek\",\"extra\":\"kept\"}],\"type\":\"organisation\",\"proposals\":[{\"id\":100,\"name\":\"Website\",\"account_user_id\":1,\"contact_id\":10,\"contact_name\":\"Acme BV\",\"date_created\":\"2026-02-01 09:00:00\",\"directory_id\":null,\"price_total\":\"1000.00\",\"proposal_nr\":\"2026-001\",\"status\":\"open\",\"version_id\":200,\"extra\":\"kept\"}],\"tags\":[{\"id\":7,\"name\":\"vip\"}],\"custom_hobby\":\"knitting\"}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 10,
+					"city": "Utrecht",
+					"name": "Acme BV",
+					"date_created": "2026-01-01",
+					"people": [
+						{
+							"id": 11,
+							"email": "bo@acme.test",
+							"firstname": "Bo",
+							"lastname": "Ek",
+							"fullname": "Bo Ek",
+							"extra": "kept"
+						}
+					],
+					"type": "organisation",
+					"proposals": [
+						{
+							"id": 100,
+							"name": "Website",
+							"account_user_id": 1,
+							"contact_id": 10,
+							"contact_name": "Acme BV",
+							"date_created": "2026-02-01 09:00:00",
+							"directory_id": null,
+							"price_total": "1000.00",
+							"proposal_nr": "2026-001",
+							"status": "open",
+							"version_id": 200,
+							"extra": "kept"
+						}
+					],
+					"tags": [
+						{
+							"id": 7,
+							"name": "vip"
+						}
+					],
+					"custom_hobby": "knitting"
+				}
 			}
 		},
 		"get_design_templates": {
@@ -1889,7 +6333,16 @@
 				"text": [
 					"[{\"id\":2,\"name\":\"Clean\",\"extra\":\"kept\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 2,
+							"name": "Clean",
+							"extra": "kept"
+						}
+					]
+				}
 			}
 		},
 		"get_email_templates": {
@@ -1905,7 +6358,16 @@
 				"text": [
 					"[{\"id\":2,\"name\":\"Clean\",\"extra\":\"kept\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 2,
+							"name": "Clean",
+							"extra": "kept"
+						}
+					]
+				}
 			}
 		},
 		"get_proposal_details": {
@@ -1921,7 +6383,37 @@
 				"text": [
 					"{\"id\":100,\"name\":\"Website\",\"status\":\"open\",\"price_total\":\"1000.00\",\"content\":{\"pricetables\":[{\"id\":\"pt1\",\"rows\":[{\"type\":\"price\",\"content\":\"Design\",\"price\":500}]},{\"id\":\"2024\",\"rows\":[{\"type\":\"text\",\"content\":\"Note\"}]}]},\"extra\":\"kept\"}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 100,
+					"name": "Website",
+					"status": "open",
+					"price_total": "1000.00",
+					"content": {
+						"pricetables": [
+							{
+								"id": "pt1",
+								"rows": [
+									{
+										"type": "price",
+										"content": "Design",
+										"price": 500
+									}
+								]
+							},
+							{
+								"id": "2024",
+								"rows": [
+									{
+										"type": "text",
+										"content": "Note"
+									}
+								]
+							}
+						]
+					},
+					"extra": "kept"
+				}
 			}
 		},
 		"get_proposal_details/no-pricetables": {
@@ -1937,7 +6429,17 @@
 				"text": [
 					"{\"id\":100,\"name\":\"Website\",\"status\":\"open\",\"price_total\":\"1000.00\",\"content\":{\"pricetables\":[]},\"extra\":\"kept\"}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 100,
+					"name": "Website",
+					"status": "open",
+					"price_total": "1000.00",
+					"content": {
+						"pricetables": []
+					},
+					"extra": "kept"
+				}
 			}
 		},
 		"get_proposal_directories": {
@@ -1953,7 +6455,16 @@
 				"text": [
 					"{\"edit\":[],\"open\":[{\"id\":1,\"name\":\"Q1\"}]}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"edit": [],
+					"open": [
+						{
+							"id": 1,
+							"name": "Q1"
+						}
+					]
+				}
 			}
 		},
 		"get_proposal_templates": {
@@ -1969,7 +6480,27 @@
 				"text": [
 					"[{\"automations_set_id\":null,\"custom_fields\":[{\"label\":\"Project\",\"name\":\"project\",\"required\":false,\"type\":\"text\",\"extra\":\"kept\"}],\"design_template_id\":2,\"id\":5,\"name\":\"Standard\",\"text_template_id\":3}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"automations_set_id": null,
+							"custom_fields": [
+								{
+									"label": "Project",
+									"name": "project",
+									"required": false,
+									"type": "text",
+									"extra": "kept"
+								}
+							],
+							"design_template_id": 2,
+							"id": 5,
+							"name": "Standard",
+							"text_template_id": 3
+						}
+					]
+				}
 			}
 		},
 		"get_product_directories": {
@@ -1985,7 +6516,19 @@
 				"text": [
 					"[{\"id\":20,\"name\":\"Services\"},{\"id\":21,\"name\":\"New\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 20,
+							"name": "Services"
+						},
+						{
+							"id": 21,
+							"name": "New"
+						}
+					]
+				}
 			}
 		},
 		"get_products": {
@@ -2001,7 +6544,22 @@
 				"text": [
 					"[{\"id\":30,\"name\":\"Hour\",\"descr_short\":null,\"price\":\"95.00\",\"vat_id\":1,\"vat_percentage\":\"21.00\",\"sku\":null,\"selectable\":false,\"recurring\":\"month\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 30,
+							"name": "Hour",
+							"descr_short": null,
+							"price": "95.00",
+							"vat_id": 1,
+							"vat_percentage": "21.00",
+							"sku": null,
+							"selectable": false,
+							"recurring": "month"
+						}
+					]
+				}
 			}
 		},
 		"get_tags": {
@@ -2017,7 +6575,15 @@
 				"text": [
 					"[{\"id\":7,\"name\":\"vip\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 7,
+							"name": "vip"
+						}
+					]
+				}
 			}
 		},
 		"get_text_templates": {
@@ -2033,7 +6599,16 @@
 				"text": [
 					"[{\"id\":2,\"name\":\"Clean\",\"extra\":\"kept\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 2,
+							"name": "Clean",
+							"extra": "kept"
+						}
+					]
+				}
 			}
 		},
 		"get_vat_groups": {
@@ -2049,7 +6624,17 @@
 				"text": [
 					"[{\"id\":1,\"label\":\"High\",\"name\":\"high\",\"vat\":\"21.00\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 1,
+							"label": "High",
+							"name": "high",
+							"vat": "21.00"
+						}
+					]
+				}
 			}
 		},
 		"list_proposals": {
@@ -2065,7 +6650,25 @@
 				"text": [
 					"[{\"id\":100,\"name\":\"Website\",\"account_user_id\":1,\"contact_id\":10,\"contact_name\":\"Acme BV\",\"date_created\":\"2026-02-01 09:00:00\",\"directory_id\":null,\"price_total\":\"1000.00\",\"proposal_nr\":\"2026-001\",\"status\":\"open\",\"version_id\":200,\"extra\":\"kept\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 100,
+							"name": "Website",
+							"account_user_id": 1,
+							"contact_id": 10,
+							"contact_name": "Acme BV",
+							"date_created": "2026-02-01 09:00:00",
+							"directory_id": null,
+							"price_total": "1000.00",
+							"proposal_nr": "2026-001",
+							"status": "open",
+							"version_id": 200,
+							"extra": "kept"
+						}
+					]
+				}
 			}
 		},
 		"list_proposals/directory": {
@@ -2084,7 +6687,10 @@
 				"text": [
 					"[]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": []
+				}
 			}
 		},
 		"search_contact_organisations": {
@@ -2102,7 +6708,28 @@
 				"text": [
 					"[{\"id\":10,\"city\":null,\"name\":\"Acme BV\",\"date_created\":\"2026-01-01\",\"people\":[{\"id\":11,\"email\":\"bo@acme.test\",\"firstname\":\"Bo\",\"lastname\":\"Ek\",\"fullname\":\"Bo Ek\",\"extra\":\"kept\"}],\"type\":\"organisation\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 10,
+							"city": null,
+							"name": "Acme BV",
+							"date_created": "2026-01-01",
+							"people": [
+								{
+									"id": 11,
+									"email": "bo@acme.test",
+									"firstname": "Bo",
+									"lastname": "Ek",
+									"fullname": "Bo Ek",
+									"extra": "kept"
+								}
+							],
+							"type": "organisation"
+						}
+					]
+				}
 			}
 		},
 		"search_contact_organisations/page": {
@@ -2121,7 +6748,10 @@
 				"text": [
 					"[]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": []
+				}
 			}
 		},
 		"search_contact_people": {
@@ -2139,7 +6769,22 @@
 				"text": [
 					"[{\"id\":11,\"contact_id\":10,\"type\":\"person\",\"organisation\":\"Acme BV\",\"date_created\":\"2026-01-01\",\"firstname\":\"Bo\",\"lastname\":\"Ek\",\"fullname\":\"Bo Ek\",\"salutation\":\"\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 11,
+							"contact_id": 10,
+							"type": "person",
+							"organisation": "Acme BV",
+							"date_created": "2026-01-01",
+							"firstname": "Bo",
+							"lastname": "Ek",
+							"fullname": "Bo Ek",
+							"salutation": ""
+						}
+					]
+				}
 			}
 		},
 		"search_contact_people/page": {
@@ -2158,7 +6803,10 @@
 				"text": [
 					"[]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": []
+				}
 			}
 		},
 		"search_proposals": {
@@ -2176,7 +6824,25 @@
 				"text": [
 					"[{\"id\":100,\"name\":\"Website\",\"account_user_id\":1,\"contact_id\":10,\"contact_name\":\"Acme BV\",\"date_created\":\"2026-02-01 09:00:00\",\"directory_id\":null,\"price_total\":\"1000.00\",\"proposal_nr\":\"2026-001\",\"status\":\"open\",\"version_id\":200,\"extra\":\"kept\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 100,
+							"name": "Website",
+							"account_user_id": 1,
+							"contact_id": 10,
+							"contact_name": "Acme BV",
+							"date_created": "2026-02-01 09:00:00",
+							"directory_id": null,
+							"price_total": "1000.00",
+							"proposal_nr": "2026-001",
+							"status": "open",
+							"version_id": 200,
+							"extra": "kept"
+						}
+					]
+				}
 			}
 		},
 		"search_proposals/page": {
@@ -2195,7 +6861,10 @@
 				"text": [
 					"[]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": []
+				}
 			}
 		},
 		"create_contact": {
@@ -2222,14 +6891,17 @@
 				"text": [
 					"{\"id\":13}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 13
+				}
 			}
 		},
 		"create_contact/string-tag": {
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'create_contact' parameter validation failed: tags.0: Expected object, received string. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool create_contact: tags.0: Invalid input: expected object, received string"
 				],
 				"isError": true
 			}
@@ -2252,7 +6924,12 @@
 				"text": [
 					"{\"id\":12,\"firstname\":\"Cy\",\"lastname\":\"Do\"}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 12,
+					"firstname": "Cy",
+					"lastname": "Do"
+				}
 			}
 		},
 		"create_product": {
@@ -2275,7 +6952,10 @@
 				"text": [
 					"{\"product_id\":31}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"product_id": 31
+				}
 			}
 		},
 		"create_product/limit": {
@@ -2321,7 +7001,19 @@
 				"text": [
 					"[{\"id\":20,\"name\":\"Services\"},{\"id\":21,\"name\":\"New\"}]"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"result": [
+						{
+							"id": 20,
+							"name": "Services"
+						},
+						{
+							"id": 21,
+							"name": "New"
+						}
+					]
+				}
 			}
 		},
 		"create_proposal": {
@@ -2360,7 +7052,11 @@
 				"text": [
 					"{\"id\":101,\"version_id\":201}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 101,
+					"version_id": 201
+				}
 			}
 		},
 		"copy_proposal": {
@@ -2383,7 +7079,11 @@
 				"text": [
 					"{\"id\":102,\"version_id\":202}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 102,
+					"version_id": 202
+				}
 			}
 		},
 		"send_proposal": {
@@ -2400,7 +7100,17 @@
 				"text": [
 					"{\"receivers\":[{\"email\":\"bo@acme.test\",\"fullname\":\"Bo Ek\",\"id\":11,\"proposal_link\":\"https://acme.offorte.test/p/1\"}]}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"receivers": [
+						{
+							"email": "bo@acme.test",
+							"fullname": "Bo Ek",
+							"id": 11,
+							"proposal_link": "https://acme.offorte.test/p/1"
+						}
+					]
+				}
 			}
 		},
 		"send_proposal/self": {
@@ -2421,7 +7131,10 @@
 				"text": [
 					"{\"receivers\":[]}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"receivers": []
+				}
 			}
 		},
 		"update_contact": {
@@ -2447,7 +7160,47 @@
 				"text": [
 					"{\"id\":10,\"city\":\"Utrecht\",\"name\":\"Acme BV\",\"date_created\":\"2026-01-01\",\"people\":[{\"id\":11,\"email\":\"bo@acme.test\",\"firstname\":\"Bo\",\"lastname\":\"Ek\",\"fullname\":\"Bo Ek\",\"extra\":\"kept\"}],\"type\":\"organisation\",\"proposals\":[{\"id\":100,\"name\":\"Website\",\"account_user_id\":1,\"contact_id\":10,\"contact_name\":\"Acme BV\",\"date_created\":\"2026-02-01 09:00:00\",\"directory_id\":null,\"price_total\":\"1000.00\",\"proposal_nr\":\"2026-001\",\"status\":\"open\",\"version_id\":200,\"extra\":\"kept\"}],\"tags\":[{\"id\":7,\"name\":\"vip\"}],\"custom_hobby\":\"knitting\"}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 10,
+					"city": "Utrecht",
+					"name": "Acme BV",
+					"date_created": "2026-01-01",
+					"people": [
+						{
+							"id": 11,
+							"email": "bo@acme.test",
+							"firstname": "Bo",
+							"lastname": "Ek",
+							"fullname": "Bo Ek",
+							"extra": "kept"
+						}
+					],
+					"type": "organisation",
+					"proposals": [
+						{
+							"id": 100,
+							"name": "Website",
+							"account_user_id": 1,
+							"contact_id": 10,
+							"contact_name": "Acme BV",
+							"date_created": "2026-02-01 09:00:00",
+							"directory_id": null,
+							"price_total": "1000.00",
+							"proposal_nr": "2026-001",
+							"status": "open",
+							"version_id": 200,
+							"extra": "kept"
+						}
+					],
+					"tags": [
+						{
+							"id": 7,
+							"name": "vip"
+						}
+					],
+					"custom_hobby": "knitting"
+				}
 			}
 		},
 		"update_contact_person": {
@@ -2473,7 +7226,15 @@
 				"text": [
 					"{\"id\":11,\"email\":\"bo@acme.test\",\"firstname\":\"Bo\",\"lastname\":\"Ek\",\"fullname\":\"Bo Ek\",\"extra\":\"kept\"}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 11,
+					"email": "bo@acme.test",
+					"firstname": "Bo",
+					"lastname": "Ek",
+					"fullname": "Bo Ek",
+					"extra": "kept"
+				}
 			}
 		},
 		"update_product": {
@@ -2498,7 +7259,10 @@
 				"text": [
 					"Product 30 is saved."
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"message": "Product 30 is saved."
+				}
 			}
 		},
 		"update_product_directory": {
@@ -2517,7 +7281,10 @@
 				"text": [
 					"Product directory 20 is renamed."
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"message": "Product directory 20 is renamed."
+				}
 			}
 		},
 		"update_proposal": {
@@ -2543,7 +7310,37 @@
 				"text": [
 					"{\"id\":100,\"name\":\"Website\",\"status\":\"open\",\"price_total\":\"1000.00\",\"content\":{\"pricetables\":[{\"id\":\"pt1\",\"rows\":[{\"type\":\"price\",\"content\":\"Design\",\"price\":500}]},{\"id\":\"2024\",\"rows\":[{\"type\":\"text\",\"content\":\"Note\"}]}]},\"extra\":\"kept\"}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 100,
+					"name": "Website",
+					"status": "open",
+					"price_total": "1000.00",
+					"content": {
+						"pricetables": [
+							{
+								"id": "pt1",
+								"rows": [
+									{
+										"type": "price",
+										"content": "Design",
+										"price": 500
+									}
+								]
+							},
+							{
+								"id": "2024",
+								"rows": [
+									{
+										"type": "text",
+										"content": "Note"
+									}
+								]
+							}
+						]
+					},
+					"extra": "kept"
+				}
 			}
 		},
 		"update_proposal/no-fields": {
@@ -2594,7 +7391,22 @@
 				"text": [
 					"{\"price_total\":\"1000.00\",\"pricetables\":[{\"id\":\"pt1\",\"rows\":[{\"type\":\"price\",\"content\":\"Design\",\"price\":500}]}]}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"price_total": "1000.00",
+					"pricetables": [
+						{
+							"id": "pt1",
+							"rows": [
+								{
+									"type": "price",
+									"content": "Design",
+									"price": 500
+								}
+							]
+						}
+					]
+				}
 			}
 		},
 		"update_proposal_status": {
@@ -2625,7 +7437,37 @@
 				"text": [
 					"{\"id\":100,\"name\":\"Website\",\"status\":\"won\",\"price_total\":\"1000.00\",\"content\":{\"pricetables\":[{\"id\":\"pt1\",\"rows\":[{\"type\":\"price\",\"content\":\"Design\",\"price\":500}]},{\"id\":\"2024\",\"rows\":[{\"type\":\"text\",\"content\":\"Note\"}]}]},\"extra\":\"kept\"}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 100,
+					"name": "Website",
+					"status": "won",
+					"price_total": "1000.00",
+					"content": {
+						"pricetables": [
+							{
+								"id": "pt1",
+								"rows": [
+									{
+										"type": "price",
+										"content": "Design",
+										"price": 500
+									}
+								]
+							},
+							{
+								"id": "2024",
+								"rows": [
+									{
+										"type": "text",
+										"content": "Note"
+									}
+								]
+							}
+						]
+					},
+					"extra": "kept"
+				}
 			}
 		},
 		"update_proposal_status/same": {
@@ -2641,7 +7483,37 @@
 				"text": [
 					"{\"id\":100,\"name\":\"Website\",\"status\":\"open\",\"price_total\":\"1000.00\",\"content\":{\"pricetables\":[{\"id\":\"pt1\",\"rows\":[{\"type\":\"price\",\"content\":\"Design\",\"price\":500}]},{\"id\":\"2024\",\"rows\":[{\"type\":\"text\",\"content\":\"Note\"}]}]},\"extra\":\"kept\"}"
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"id": 100,
+					"name": "Website",
+					"status": "open",
+					"price_total": "1000.00",
+					"content": {
+						"pricetables": [
+							{
+								"id": "pt1",
+								"rows": [
+									{
+										"type": "price",
+										"content": "Design",
+										"price": 500
+									}
+								]
+							},
+							{
+								"id": "2024",
+								"rows": [
+									{
+										"type": "text",
+										"content": "Note"
+									}
+								]
+							}
+						]
+					},
+					"extra": "kept"
+				}
 			}
 		},
 		"update_proposal_status/won": {
@@ -2673,7 +7545,10 @@
 				"text": [
 					"Proposal 100 is in the trashcan. A user can restore it in Offorte under Settings > Trashcan."
 				],
-				"isError": false
+				"isError": false,
+				"structuredContent": {
+					"message": "Proposal 100 is in the trashcan. A user can restore it in Offorte under Settings > Trashcan."
+				}
 			}
 		},
 		"get_account_users/api-error": {
@@ -2789,7 +7664,18 @@
 			],
 			"result": {
 				"text": [
-					"Error: The API response did not match the expected format.: [\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"array\",\n    \"received\": \"object\",\n    \"path\": [],\n    \"message\": \"Expected array, received object\"\n  }\n]"
+					{
+						"lines": [
+							"Error: The API response did not match the expected format.: [",
+							"  {",
+							"    \"expected\": \"array\",",
+							"    \"code\": \"invalid_type\",",
+							"    \"path\": [],",
+							"    \"message\": \"Invalid input: expected array, received object\"",
+							"  }",
+							"]"
+						]
+					}
 				],
 				"isError": true
 			}
@@ -2805,7 +7691,75 @@
 			],
 			"result": {
 				"text": [
-					"Error: The API response did not match the expected format.: [\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"number\",\n    \"received\": \"string\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Expected number, received string\"\n  },\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"undefined\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Required\"\n  },\n  {\n    \"expected\": \"'edit' | 'open' | 'won' | 'lost' | 'closed'\",\n    \"received\": \"undefined\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"status\"\n    ],\n    \"message\": \"Required\"\n  },\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"undefined\",\n    \"path\": [\n      \"price_total\"\n    ],\n    \"message\": \"Required\"\n  },\n  {\n    \"code\": \"invalid_union\",\n    \"unionErrors\": [\n      {\n        \"issues\": [\n          {\n            \"code\": \"invalid_type\",\n            \"expected\": \"object\",\n            \"received\": \"undefined\",\n            \"path\": [\n              \"content\"\n            ],\n            \"message\": \"Required\"\n          }\n        ],\n        \"name\": \"ZodError\"\n      },\n      {\n        \"issues\": [\n          {\n            \"code\": \"invalid_type\",\n            \"expected\": \"array\",\n            \"received\": \"undefined\",\n            \"path\": [\n              \"content\"\n            ],\n            \"message\": \"Required\"\n          }\n        ],\n        \"name\": \"ZodError\"\n      }\n    ],\n    \"path\": [\n      \"content\"\n    ],\n    \"message\": \"Invalid input\"\n  }\n]"
+					{
+						"lines": [
+							"Error: The API response did not match the expected format.: [",
+							"  {",
+							"    \"expected\": \"number\",",
+							"    \"code\": \"invalid_type\",",
+							"    \"path\": [",
+							"      \"id\"",
+							"    ],",
+							"    \"message\": \"Invalid input: expected number, received string\"",
+							"  },",
+							"  {",
+							"    \"expected\": \"string\",",
+							"    \"code\": \"invalid_type\",",
+							"    \"path\": [",
+							"      \"name\"",
+							"    ],",
+							"    \"message\": \"Invalid input: expected string, received undefined\"",
+							"  },",
+							"  {",
+							"    \"code\": \"invalid_value\",",
+							"    \"values\": [",
+							"      \"edit\",",
+							"      \"open\",",
+							"      \"won\",",
+							"      \"lost\",",
+							"      \"closed\"",
+							"    ],",
+							"    \"path\": [",
+							"      \"status\"",
+							"    ],",
+							"    \"message\": \"Invalid option: expected one of \\\"edit\\\"|\\\"open\\\"|\\\"won\\\"|\\\"lost\\\"|\\\"closed\\\"\"",
+							"  },",
+							"  {",
+							"    \"expected\": \"string\",",
+							"    \"code\": \"invalid_type\",",
+							"    \"path\": [",
+							"      \"price_total\"",
+							"    ],",
+							"    \"message\": \"Invalid input: expected string, received undefined\"",
+							"  },",
+							"  {",
+							"    \"code\": \"invalid_union\",",
+							"    \"errors\": [",
+							"      [",
+							"        {",
+							"          \"expected\": \"object\",",
+							"          \"code\": \"invalid_type\",",
+							"          \"path\": [],",
+							"          \"message\": \"Invalid input: expected object, received undefined\"",
+							"        }",
+							"      ],",
+							"      [",
+							"        {",
+							"          \"expected\": \"tuple\",",
+							"          \"code\": \"invalid_type\",",
+							"          \"path\": [],",
+							"          \"message\": \"Invalid input: expected tuple, received undefined\"",
+							"        }",
+							"      ]",
+							"    ],",
+							"    \"path\": [",
+							"      \"content\"",
+							"    ],",
+							"    \"message\": \"Invalid input\"",
+							"  }",
+							"]"
+						]
+					}
 				],
 				"isError": true
 			}
@@ -2918,7 +7872,67 @@
 			],
 			"result": {
 				"text": [
-					"The proposal change was saved. Do not repeat it. The read-back did not match the expected format: [\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"undefined\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Required\"\n  },\n  {\n    \"expected\": \"'edit' | 'open' | 'won' | 'lost' | 'closed'\",\n    \"received\": \"undefined\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"status\"\n    ],\n    \"message\": \"Required\"\n  },\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"undefined\",\n    \"path\": [\n      \"price_total\"\n    ],\n    \"message\": \"Required\"\n  },\n  {\n    \"code\": \"invalid_union\",\n    \"unionErrors\": [\n      {\n        \"issues\": [\n          {\n            \"code\": \"invalid_type\",\n            \"expected\": \"object\",\n            \"received\": \"undefined\",\n            \"path\": [\n              \"content\"\n            ],\n            \"message\": \"Required\"\n          }\n        ],\n        \"name\": \"ZodError\"\n      },\n      {\n        \"issues\": [\n          {\n            \"code\": \"invalid_type\",\n            \"expected\": \"array\",\n            \"received\": \"undefined\",\n            \"path\": [\n              \"content\"\n            ],\n            \"message\": \"Required\"\n          }\n        ],\n        \"name\": \"ZodError\"\n      }\n    ],\n    \"path\": [\n      \"content\"\n    ],\n    \"message\": \"Invalid input\"\n  }\n]"
+					{
+						"lines": [
+							"The proposal change was saved. Do not repeat it. The read-back did not match the expected format: [",
+							"  {",
+							"    \"expected\": \"string\",",
+							"    \"code\": \"invalid_type\",",
+							"    \"path\": [",
+							"      \"name\"",
+							"    ],",
+							"    \"message\": \"Invalid input: expected string, received undefined\"",
+							"  },",
+							"  {",
+							"    \"code\": \"invalid_value\",",
+							"    \"values\": [",
+							"      \"edit\",",
+							"      \"open\",",
+							"      \"won\",",
+							"      \"lost\",",
+							"      \"closed\"",
+							"    ],",
+							"    \"path\": [",
+							"      \"status\"",
+							"    ],",
+							"    \"message\": \"Invalid option: expected one of \\\"edit\\\"|\\\"open\\\"|\\\"won\\\"|\\\"lost\\\"|\\\"closed\\\"\"",
+							"  },",
+							"  {",
+							"    \"expected\": \"string\",",
+							"    \"code\": \"invalid_type\",",
+							"    \"path\": [",
+							"      \"price_total\"",
+							"    ],",
+							"    \"message\": \"Invalid input: expected string, received undefined\"",
+							"  },",
+							"  {",
+							"    \"code\": \"invalid_union\",",
+							"    \"errors\": [",
+							"      [",
+							"        {",
+							"          \"expected\": \"object\",",
+							"          \"code\": \"invalid_type\",",
+							"          \"path\": [],",
+							"          \"message\": \"Invalid input: expected object, received undefined\"",
+							"        }",
+							"      ],",
+							"      [",
+							"        {",
+							"          \"expected\": \"tuple\",",
+							"          \"code\": \"invalid_type\",",
+							"          \"path\": [],",
+							"          \"message\": \"Invalid input: expected tuple, received undefined\"",
+							"        }",
+							"      ]",
+							"    ],",
+							"    \"path\": [",
+							"      \"content\"",
+							"    ],",
+							"    \"message\": \"Invalid input\"",
+							"  }",
+							"]"
+						]
+					}
 				],
 				"isError": true
 			}
@@ -2984,7 +7998,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'get_proposal_details' parameter validation failed: proposal_id: Expected number, received string. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool get_proposal_details: proposal_id: Invalid input: expected number, received string"
 				],
 				"isError": true
 			}
@@ -2993,7 +8007,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'get_contact_details' parameter validation failed: contact_id: Required. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool get_contact_details: contact_id: Invalid input: expected string, received undefined"
 				],
 				"isError": true
 			}
@@ -3002,7 +8016,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'list_proposals' parameter validation failed: status: Invalid enum value. Expected 'edit' | 'open' | 'won' | 'lost' | 'closed', received 'deleted'. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool list_proposals: status: Invalid option: expected one of \"edit\"|\"open\"|\"won\"|\"lost\"|\"closed\""
 				],
 				"isError": true
 			}
@@ -3011,7 +8025,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'list_proposals' parameter validation failed: page: Number must be greater than or equal to 1. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool list_proposals: page: Too small: expected number to be >=1"
 				],
 				"isError": true
 			}
@@ -3020,7 +8034,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'create_proposal' parameter validation failed: contact_id: Required, contact_people: Required, design_template_id: Required, proposal_template_id: Required, text_template_id: Required. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool create_proposal: contact_id: Invalid input: expected number, received undefined, contact_people: Invalid input: expected array, received undefined, design_template_id: Invalid input: expected number, received undefined, proposal_template_id: Invalid input: expected number, received undefined, text_template_id: Invalid input: expected number, received undefined"
 				],
 				"isError": true
 			}
@@ -3029,7 +8043,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'create_contact' parameter validation failed: type: Invalid enum value. Expected 'organisation' | 'person', received 'company'. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool create_contact: type: Invalid option: expected one of \"organisation\"|\"person\""
 				],
 				"isError": true
 			}
@@ -3038,7 +8052,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'create_product' parameter validation failed: selectable: Invalid input. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool create_product: selectable: Invalid input"
 				],
 				"isError": true
 			}
@@ -3047,7 +8061,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'update_product' parameter validation failed: price: Required, vat_id: Required, sku: Required, descr_short: Required, selectable: Invalid input, recurring: Invalid input. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool update_product: price: Invalid input: expected number, received undefined, vat_id: Invalid input: expected number, received undefined, sku: Invalid input: expected string, received undefined, descr_short: Invalid input: expected string, received undefined, selectable: Invalid input, recurring: Invalid input"
 				],
 				"isError": true
 			}
@@ -3056,7 +8070,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'send_proposal' parameter validation failed: send_method: Invalid enum value. Expected 'offorte' | 'self', received 'email'. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool send_proposal: send_method: Invalid option: expected one of \"offorte\"|\"self\""
 				],
 				"isError": true
 			}
@@ -3065,7 +8079,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'update_contact_person' parameter validation failed: custom_fields.hobby: Invalid. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool update_contact_person: custom_fields.hobby: Invalid key in record"
 				],
 				"isError": true
 			}
@@ -3074,7 +8088,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'update_proposal_pricetables' parameter validation failed: pricetables.0.id: String must contain at least 1 character(s). Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool update_proposal_pricetables: pricetables.0.id: Too small: expected string to have >=1 characters"
 				],
 				"isError": true
 			}
@@ -3083,7 +8097,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'update_proposal' parameter validation failed: tags.0: Invalid input. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool update_proposal: tags.0: Invalid input"
 				],
 				"isError": true
 			}
@@ -3092,7 +8106,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'search_contact_organisations' parameter validation failed: search: Required. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool search_contact_organisations: search: Invalid input: expected string, received undefined"
 				],
 				"isError": true
 			}
@@ -3101,7 +8115,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'search_contact_people' parameter validation failed: search: Expected string, received number. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool search_contact_people: search: Invalid input: expected string, received number"
 				],
 				"isError": true
 			}
@@ -3110,7 +8124,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'search_proposals' parameter validation failed: search: Required. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool search_proposals: search: Invalid input: expected string, received undefined"
 				],
 				"isError": true
 			}
@@ -3119,7 +8133,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'get_products' parameter validation failed: directory_id: Expected number, received string. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool get_products: directory_id: Invalid input: expected number, received string"
 				],
 				"isError": true
 			}
@@ -3128,7 +8142,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'create_contact_person' parameter validation failed: custom_fields.hobby: Invalid. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool create_contact_person: custom_fields.hobby: Invalid key in record"
 				],
 				"isError": true
 			}
@@ -3137,7 +8151,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'update_contact' parameter validation failed: custom_fields.hobby: Invalid. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool update_contact: custom_fields.hobby: Invalid key in record"
 				],
 				"isError": true
 			}
@@ -3146,7 +8160,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'copy_proposal' parameter validation failed: contact_id: Required. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool copy_proposal: contact_id: Invalid input: expected number, received undefined"
 				],
 				"isError": true
 			}
@@ -3155,7 +8169,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'update_proposal_status' parameter validation failed: status: Invalid enum value. Expected 'edit' | 'open' | 'won' | 'lost' | 'closed', received 'deleted'. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool update_proposal_status: status: Invalid option: expected one of \"edit\"|\"open\"|\"won\"|\"lost\"|\"closed\""
 				],
 				"isError": true
 			}
@@ -3164,7 +8178,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'delete_proposal' parameter validation failed: proposal_id: Expected number, received string. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool delete_proposal: proposal_id: Invalid input: expected number, received string"
 				],
 				"isError": true
 			}
@@ -3173,7 +8187,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'create_product_directory' parameter validation failed: name: Required. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool create_product_directory: name: Invalid input: expected string, received undefined"
 				],
 				"isError": true
 			}
@@ -3182,7 +8196,7 @@
 			"requests": [],
 			"result": {
 				"text": [
-					"Tool 'update_product_directory' parameter validation failed: name: Required. Please check the parameter types and values according to the tool's schema."
+					"Input validation error: Invalid arguments for tool update_product_directory: name: Invalid input: expected string, received undefined"
 				],
 				"isError": true
 			}

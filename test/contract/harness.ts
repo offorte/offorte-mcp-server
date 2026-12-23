@@ -8,14 +8,15 @@ import { pathToFileURL } from 'node:url';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { type AuthInfo, fromJsonSchema, type JsonSchemaType } from '@modelcontextprotocol/server';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
-import type { ContractCase } from './cases.js';
-import type { MockApi, RecordedRequest } from './mock-api.js';
+import { CASES, type ContractCase } from './cases.js';
+import { type MockApi, type RecordedRequest, startMockApi } from './mock-api.js';
 
 export const ACCOUNT = 'acme';
 export const API_KEY = 'ofk_test_acme';
 
 export const REPO_ROOT = resolve(import.meta.dirname, '../..');
 export const BUILT_SERVER = join(REPO_ROOT, 'dist/server.js');
+export const BASELINE_FILE = join(REPO_ROOT, 'test/contract/baseline.json');
 
 export const serverPath = () => process.env.CONTRACT_SERVER ?? BUILT_SERVER;
 
@@ -115,6 +116,38 @@ export async function callTool(client: Client, mock: MockApi, testCase: Contract
 	outcome.requests = [...mock.requests];
 	return normalize(outcome, mock);
 }
+
+/** Records the tool list and the outcome of every case. Returns the text of the baseline file. */
+export async function recordContract(): Promise<string> {
+	const mock = await startMockApi();
+
+	const guardClient = await connectStdio(mock);
+	const guard = await callTool(guardClient, mock, { id: 'guard', tool: 'get_account_users', kind: 'tool-error', args: {} });
+	await guardClient.close();
+
+	const client = await connectStdio(mock);
+	const { tools } = await client.listTools();
+	const cases: Record<string, ToolOutcome> = {};
+
+	for (const testCase of CASES) {
+		cases[testCase.id] = await callTool(client, mock, testCase);
+	}
+	const unknownTool = await callTool(client, mock, { id: 'unknown', tool: 'no_such_tool', kind: 'tool-error', args: {} });
+	await client.close();
+	await mock.close();
+
+	return `${JSON.stringify({ tools: normalize(tools, mock), guard, unknownTool, cases }, splitLines, '\t')}\n`;
+}
+
+/** Writes a text of several lines as { lines }, so a change in a long text gives a diff of only the changed lines */
+const splitLines = (_key: string, value: unknown) => (typeof value === 'string' && value.includes('\n') ? { lines: value.split('\n') } : value);
+
+const joinLines = (_key: string, value: unknown) => {
+	const lines = (value as { lines?: unknown } | null)?.lines;
+	return Array.isArray(lines) ? lines.join('\n') : value;
+};
+
+export const parseBaseline = (text: string): unknown => JSON.parse(text, joinLines);
 
 /**
  * Checks structured content against the listed outputSchema the way a client on SDK 1.x does: on every result, also on an error result.
