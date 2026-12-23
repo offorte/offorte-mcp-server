@@ -1,10 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { Client } from '@modelcontextprotocol/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SERVER_INSTRUCTIONS } from '../../src/core/server.js';
 import { CASES, type ContractCase } from './cases.js';
-import { callTool, connectStdio, type Era, listedOutputCheck, normalize, REPO_ROOT, type ToolOutcome } from './harness.js';
+import { BASELINE_FILE, callTool, connectStdio, type Era, listedOutputCheck, normalize, parseBaseline, recordContract, type ToolOutcome } from './harness.js';
 import { type MockApi, startMockApi } from './mock-api.js';
 
 interface ListedTool {
@@ -23,11 +22,12 @@ interface Baseline {
 	cases: Record<string, ToolOutcome>;
 }
 
-const baseline = JSON.parse(readFileSync(join(REPO_ROOT, 'test/contract/baseline.json'), 'utf8')) as Baseline;
+const baselineText = readFileSync(BASELINE_FILE, 'utf8');
+const baseline = parseBaseline(baselineText) as Baseline;
 
 type Hints = [readOnlyHint: boolean, destructiveHint: boolean, openWorldHint: boolean];
 
-// Every tool declares all three hints. These are the only annotation changes from the baseline.
+// Every tool declares all three hints
 const READ: Hints = [true, false, false];
 const EXPECTED_HINTS: Record<string, Hints> = {
 	...Object.fromEntries(
@@ -83,7 +83,7 @@ function expectedStructuredContent(text: string): unknown {
 	}
 }
 
-// The fixed part of a wrong-format error. The rest lists the Zod issues, and Zod 4 words them differently from Zod 3.
+// The fixed part of a wrong-format error. The rest lists the Zod issues.
 const formatErrorPrefix = (text: string) => /^.*?expected format\.?: /s.exec(text)?.[0];
 
 function expectSameOutcome(testCase: ContractCase, actual: ToolOutcome) {
@@ -108,12 +108,18 @@ function expectSameOutcome(testCase: ContractCase, actual: ToolOutcome) {
 		expect(actual.result).toEqual(expected.result);
 		return;
 	}
-	// A success keeps the baseline text, and adds the same data as structured content
+	// A success has the baseline text, and the same data as structured content
 	expect(actual.result?.text).toEqual(expected.result?.text);
 	expect(actual.result?.structuredContent).toEqual(expectedStructuredContent(expected.result?.text[0] ?? ''));
 }
 
-describe('tool list, compared with the FastMCP baseline', () => {
+describe('baseline file', () => {
+	it('is the same as a new recording. After a contract change on purpose, run record-baseline.ts and review the diff', async () => {
+		expect(await recordContract()).toBe(baselineText);
+	});
+});
+
+describe('tool list, compared with the baseline', () => {
 	let mock: MockApi;
 	let client: Client;
 
@@ -153,7 +159,7 @@ describe('tool list, compared with the FastMCP baseline', () => {
 	});
 });
 
-describe.each<Era>(['legacy', 'modern'])('tool contract over stdio on a %s-era client, compared with the FastMCP baseline', (era) => {
+describe.each<Era>(['legacy', 'modern'])('tool contract over stdio on a %s-era client, compared with the baseline', (era) => {
 	let mock: MockApi;
 	let client: Client;
 	let outputProblem: Awaited<ReturnType<typeof listedOutputCheck>>;
