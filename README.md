@@ -19,7 +19,6 @@ Built for automation workflows, the [MCP](https://modelcontextprotocol.io/) make
 - [MCP Clients](#mcp-clients)
 - [Running over HTTP](#running-over-http)
 - [Privacy](#privacy)
-- [Security](#security)
 - [Development](#development)
 
 ## About Offorte
@@ -286,10 +285,6 @@ HTTP mode:
 
 The tools give your AI app personal data from your Offorte account, such as names, email addresses, phone numbers, comments, and the answers of signers.
 Your AI app sends that data to the AI provider that you choose. You are responsible for following the privacy rules that apply to you, such as the GDPR.
-
-## Security
-
-Report a security problem in private. See [SECURITY.md](SECURITY.md).
 
 ## Development
 
