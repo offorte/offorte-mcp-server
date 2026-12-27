@@ -1,5 +1,7 @@
 # Offorte MCP Server <!-- omit in toc -->
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-offorte-offorte-mcp-server-fe8ec65b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-offorte-offorte-mcp-server-fe8ec65b)
+
 MCP server for Offorte - Create & send proposals using AI.
 
 This server acts as the bridge between AI agents and Offorte's proposal engine.
